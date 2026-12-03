@@ -617,6 +617,64 @@ body { background: var(--bg); color: var(--ink); font-family: var(--f-ui); font-
   .ticket .pchg { font-size: 22px; }
   .ticket .sub { font-size: 10px; }
 }
+
+/* ======== BACKTEST PANEL ======== */
+.bt-panel { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 20px; }
+.bt-panel h2 { font-size: 13px; font-weight: 800; text-transform: uppercase; letter-spacing: .08em; color: var(--ink-2); margin-bottom: 16px; display: flex; align-items: center; gap: 10px; }
+.bt-panel h2 .bt-badge { font-size: 10px; padding: 2px 8px; border-radius: 10px; background: rgba(111,163,255,.12); color: var(--vwap); font-weight: 700; letter-spacing: .06em; }
+.bt-controls { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 16px; }
+.bt-controls select, .bt-controls button { font-family: var(--f-ui); font-size: 13px; border-radius: 8px; padding: 8px 14px; border: 1px solid var(--border); background: var(--raised); color: var(--ink); cursor: pointer; transition: all .15s; }
+.bt-controls select { min-width: 160px; }
+.bt-controls select:focus { border-color: var(--vwap); outline: none; }
+.bt-controls button.bt-run { background: linear-gradient(135deg, var(--vwap), #4F8AFF); color: #fff; border: none; font-weight: 700; padding: 8px 20px; }
+.bt-controls button.bt-run:hover { filter: brightness(1.15); }
+.bt-controls button.bt-run:disabled { opacity: .5; cursor: not-allowed; }
+.bt-status { font-size: 12px; color: var(--ink-3); font-weight: 500; }
+
+.bt-stats { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 8px; margin-bottom: 16px; }
+.bt-stat { background: var(--raised); border-radius: 8px; padding: 10px 12px; border: 1px solid rgba(26,36,51,.4); }
+.bt-stat .bt-label { font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: .1em; color: var(--ink-3); margin-bottom: 4px; }
+.bt-stat .bt-val { font-family: var(--f-num); font-size: 18px; font-weight: 700; color: var(--ink); line-height: 1; }
+.bt-stat .bt-val.green { color: var(--bull); }
+.bt-stat .bt-val.red { color: var(--bear); }
+.bt-stat .bt-val.blue { color: var(--vwap); }
+.bt-stat .bt-sub { font-family: var(--f-num); font-size: 11px; color: var(--ink-3); margin-top: 2px; }
+
+.bt-equity-wrap { background: var(--raised); border-radius: 10px; padding: 12px; margin-bottom: 16px; border: 1px solid rgba(26,36,51,.4); }
+.bt-equity-wrap h3 { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .12em; color: var(--ink-3); margin-bottom: 8px; }
+.bt-equity-wrap canvas { display: block; width: 100%; border-radius: 6px; }
+
+.bt-trades { max-height: 400px; overflow-y: auto; }
+.bt-trades table { width: 100%; border-collapse: collapse; font-size: 12px; }
+.bt-trades th { text-align: left; padding: 6px 10px; font-weight: 700; color: var(--ink-3); border-bottom: 1px solid var(--border); font-size: 10px; text-transform: uppercase; letter-spacing: .06em; position: sticky; top: 0; background: var(--panel); z-index: 1; }
+.bt-trades th.r { text-align: right; }
+.bt-trades td { padding: 5px 10px; border-bottom: 1px solid rgba(26,36,51,.3); font-family: var(--f-num); font-size: 12px; vertical-align: middle; }
+.bt-trades td.r { text-align: right; }
+.bt-trades tr:hover { background: var(--raised); }
+.bt-outcome { font-size: 10px; font-weight: 700; padding: 2px 6px; border-radius: 4px; display: inline-block; white-space: nowrap; }
+.bt-outcome.FULL_WIN { background: rgba(25,229,140,.15); color: var(--bull); }
+.bt-outcome.PARTIAL_WIN { background: rgba(111,163,255,.15); color: var(--vwap); }
+.bt-outcome.LOSS { background: rgba(255,59,92,.15); color: var(--bear); }
+.bt-outcome.NO_ENTRY { background: rgba(94,108,130,.15); color: var(--ink-3); }
+.bt-outcome.NO_EXIT { background: rgba(255,176,32,.15); color: var(--amber); }
+.bt-pnl.pos { color: var(--bull); }
+.bt-pnl.neg { color: var(--bear); }
+.bt-side { font-size: 10px; font-weight: 700; padding: 1px 5px; border-radius: 3px; }
+.bt-side.BULL { background: rgba(25,229,140,.12); color: var(--bull); }
+.bt-side.BEAR { background: rgba(255,59,92,.12); color: var(--bear); }
+
+.bt-verdict { text-align: center; padding: 16px; margin-bottom: 16px; border-radius: 10px; }
+.bt-verdict.profitable { background: linear-gradient(135deg, rgba(25,229,140,.08), rgba(25,229,140,.02)); border: 1px solid rgba(25,229,140,.2); }
+.bt-verdict.unprofitable { background: linear-gradient(135deg, rgba(255,59,92,.08), rgba(255,59,92,.02)); border: 1px solid rgba(255,59,92,.2); }
+.bt-verdict .vd-emoji { font-size: 28px; margin-bottom: 6px; }
+.bt-verdict .vd-text { font-size: 14px; font-weight: 700; color: var(--ink); }
+.bt-verdict .vd-sub { font-size: 12px; color: var(--ink-2); margin-top: 4px; }
+
+@media (max-width: 768px) {
+  .bt-stats { grid-template-columns: repeat(2, 1fr); }
+  .bt-controls { flex-direction: column; align-items: stretch; }
+  .bt-controls select { min-width: auto; }
+}
 </style>
 </head>
 <body>
@@ -628,6 +686,8 @@ body { background: var(--bg); color: var(--ink); font-family: var(--f-ui); font-
       <div class="label">Data</div>
       <a href="/api/snapshot" target="_blank"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>API</a>
       <a href="/api/stream" target="_blank"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>Live Stream</a>
+      <div class="label">Strategy</div>
+      <a href="#backtest" id="navBacktest"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20V10"/><path d="M18 20V4"/><path d="M6 20v-4"/><path d="M2 20h20"/></svg>Backtest</a>
     </nav>
     <div class="side-foot">
       <span class="badge free">FREE &middot; OPEN SOURCE</span>
@@ -788,6 +848,9 @@ function render(d) {
   html += renderDepth(d.depth);
   html += renderSectors(d.sectors);
   html += '</div>';
+
+  // Backtest Panel
+  html += renderBacktestPanel(d.stocks);
 
   // stock table
   html += renderTable(d.stocks);
@@ -1986,7 +2049,7 @@ async function showPopup(sym) {
     h += `<span class="k">Risk</span><span class="v">${x.risk.toFixed(2)}%</span>`;
     h += '</div>';
   }
-  h += '<button class="close-btn" onclick="closePopup()">Close</button>';
+  h += `<div style="display:flex;gap:8px;margin-top:16px"><button class="close-btn" style="margin:0;flex:1" onclick="closePopup()">Close</button><button class="close-btn" style="margin:0;flex:1;background:rgba(111,163,255,.12);border-color:var(--vwap);color:var(--vwap)" onclick="closePopup();backtestFromPopup('${s.s}')">Backtest ${s.s}</button></div>`;
   $('#popup').innerHTML = h;
   $('#popupOverlay').classList.add('show');
 
@@ -2376,6 +2439,209 @@ function drawVAP(ctx, vap, pad, W, H, pMin, pMax) {
   }
 }
 
+// ======== BACKTEST ========
+let btResult = null;
+
+function renderBacktestPanel(stocks) {
+  const syms = (stocks || []).map(s => s.s).sort();
+  let opts = syms.map(s => `<option value="${s}">${s}</option>`).join('');
+  return `<div class="bt-panel" id="btPanel">
+    <h2>Strategy Backtest <span class="bt-badge">REAL DATA</span></h2>
+    <div class="bt-controls">
+      <select id="btSymbol"><option value="">Select Stock</option>${opts}</select>
+      <select id="btRange">
+        <option value="5d">5 Days</option>
+        <option value="1mo" selected>1 Month</option>
+        <option value="3mo">3 Months</option>
+      </select>
+      <select id="btMode">
+        <option value="intraday" selected>Intraday (same day)</option>
+        <option value="nextday">Next Day</option>
+      </select>
+      <button class="bt-run" id="btRun" onclick="runBacktest()">Run Backtest</button>
+      <span class="bt-status" id="btStatus"></span>
+    </div>
+    <div id="btResults"></div>
+  </div>`;
+}
+
+async function runBacktest() {
+  const sym = document.getElementById('btSymbol').value;
+  const range = document.getElementById('btRange').value;
+  const mode = document.getElementById('btMode').value;
+  if (!sym) { document.getElementById('btStatus').textContent = 'Select a stock first'; return; }
+
+  const btn = document.getElementById('btRun');
+  const status = document.getElementById('btStatus');
+  btn.disabled = true;
+  status.textContent = 'Running backtest for ' + sym + ' (' + mode + ')...';
+
+  try {
+    const r = await fetch(`/api/backtest/${sym}?range=${range}&mode=${mode}`);
+    btResult = await r.json();
+    if (btResult.error) {
+      status.textContent = btResult.error;
+      btn.disabled = false;
+      return;
+    }
+    status.textContent = '';
+    renderBacktestResults(btResult);
+  } catch(e) {
+    status.textContent = 'Error: ' + e.message;
+  }
+  btn.disabled = false;
+}
+
+function renderBacktestResults(res) {
+  const el = document.getElementById('btResults');
+  if (!el) return;
+  const s = res.stats;
+  if (!s || !s.completed) {
+    el.innerHTML = '<div style="color:var(--ink-3);text-align:center;padding:20px">No completed trades in this period. Try a longer range.</div>';
+    return;
+  }
+
+  const isProfitable = s.total_pnl_r > 0;
+  const wr = s.win_rate || 0;
+
+  let html = '';
+
+  // Verdict banner
+  html += `<div class="bt-verdict ${isProfitable ? 'profitable' : 'unprofitable'}">
+    <div class="vd-text">${isProfitable ? 'PROFITABLE' : 'UNPROFITABLE'} on ${res.symbol} (${res.range})</div>
+    <div class="vd-sub">${s.completed} trades over ${res.days_tested} days | ${res.interval} candles | ${res.mode === 'nextday' ? 'Next-day' : 'Intraday'} mode | Win rate: ${wr}%</div>
+  </div>`;
+
+  // Stats grid
+  html += '<div class="bt-stats">';
+  html += btStatCard('Win Rate', wr + '%', wr >= 50 ? 'green' : 'red', s.full_wins + ' full + ' + s.partial_wins + ' partial');
+  html += btStatCard('Total P&L', (s.total_pnl_r >= 0 ? '+' : '') + s.total_pnl_r + 'R', s.total_pnl_r >= 0 ? 'green' : 'red', 'in R-multiples');
+  html += btStatCard('Expectancy', (s.expectancy >= 0 ? '+' : '') + s.expectancy + 'R', s.expectancy >= 0 ? 'green' : 'red', 'per trade avg');
+  html += btStatCard('Profit Factor', s.profit_factor + 'x', s.profit_factor >= 1.5 ? 'green' : s.profit_factor >= 1 ? 'blue' : 'red', 'gross win / gross loss');
+  html += btStatCard('Max Drawdown', '-' + s.max_drawdown_r + 'R', 'red', 'worst peak-to-trough');
+  html += btStatCard('Avg P&L', (s.avg_pnl_r >= 0 ? '+' : '') + s.avg_pnl_r + 'R', s.avg_pnl_r >= 0 ? 'green' : 'red', 'per completed trade');
+  html += btStatCard('Completed', s.completed, 'blue', s.losses + ' losses, ' + s.no_entry + ' no entry');
+  html += btStatCard('Streaks', 'W' + s.max_win_streak + ' / L' + s.max_loss_streak, '', 'max consecutive');
+  html += '</div>';
+
+  // Equity curve
+  if (s.equity_curve && s.equity_curve.length > 1) {
+    html += '<div class="bt-equity-wrap"><h3>Equity Curve (R-multiples)</h3><canvas id="btEquity" height="140"></canvas></div>';
+  }
+
+  // Trades table
+  html += '<div class="bt-trades"><table>';
+  html += '<thead><tr><th>#</th><th>Date</th><th>Side</th><th class="r">Entry</th><th class="r">SL</th><th class="r">T1</th><th class="r">T2</th><th>Time</th><th>Outcome</th><th class="r">P&L</th></tr></thead><tbody>';
+  res.trades.forEach((t, i) => {
+    const pnlCls = t.pnl_r > 0 ? 'pos' : t.pnl_r < 0 ? 'neg' : '';
+    html += `<tr>
+      <td>${i+1}</td>
+      <td>${t.date}</td>
+      <td><span class="bt-side ${t.side}">${t.side}</span></td>
+      <td class="r">${t.entry}</td>
+      <td class="r">${t.sl}</td>
+      <td class="r">${t.t1}</td>
+      <td class="r">${t.t2}</td>
+      <td>${t.entry_time || '-'}${t.exit_time ? ' - ' + t.exit_time : ''}</td>
+      <td><span class="bt-outcome ${t.outcome}">${t.outcome.replace('_',' ')}</span></td>
+      <td class="r bt-pnl ${pnlCls}">${t.pnl_r > 0 ? '+' : ''}${t.pnl_r}R</td>
+    </tr>`;
+  });
+  html += '</tbody></table></div>';
+
+  el.innerHTML = html;
+
+  // Draw equity curve
+  if (s.equity_curve && s.equity_curve.length > 1) {
+    requestAnimationFrame(() => drawEquityCurve(s.equity_curve));
+  }
+}
+
+function btStatCard(label, value, cls, sub) {
+  return `<div class="bt-stat">
+    <div class="bt-label">${label}</div>
+    <div class="bt-val ${cls}">${value}</div>
+    ${sub ? '<div class="bt-sub">' + sub + '</div>' : ''}
+  </div>`;
+}
+
+function backtestFromPopup(sym) {
+  const sel = document.getElementById('btSymbol');
+  const bp = document.getElementById('btPanel');
+  if (sel) { sel.value = sym; }
+  if (bp) bp.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  setTimeout(() => runBacktest(), 300);
+}
+
+function drawEquityCurve(curve) {
+  const canvas = document.getElementById('btEquity');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const dpr = window.devicePixelRatio || 1;
+  const W = canvas.clientWidth;
+  const H = canvas.clientHeight;
+  canvas.width = W * dpr;
+  canvas.height = H * dpr;
+  ctx.scale(dpr, dpr);
+
+  const pad = { l: 40, r: 10, t: 10, b: 20 };
+  const w = W - pad.l - pad.r;
+  const h = H - pad.t - pad.b;
+
+  const mn = Math.min(...curve, 0);
+  const mx = Math.max(...curve, 0);
+  const range = mx - mn || 1;
+
+  const toX = i => pad.l + (i / (curve.length - 1)) * w;
+  const toY = v => pad.t + h - ((v - mn) / range) * h;
+
+  // zero line
+  ctx.strokeStyle = isLight() ? 'rgba(0,0,0,.12)' : 'rgba(255,255,255,.1)';
+  ctx.lineWidth = 1;
+  ctx.setLineDash([4, 4]);
+  const zeroY = toY(0);
+  ctx.beginPath(); ctx.moveTo(pad.l, zeroY); ctx.lineTo(pad.l + w, zeroY); ctx.stroke();
+  ctx.setLineDash([]);
+
+  // fill under curve
+  ctx.beginPath();
+  ctx.moveTo(toX(0), zeroY);
+  curve.forEach((v, i) => ctx.lineTo(toX(i), toY(v)));
+  ctx.lineTo(toX(curve.length - 1), zeroY);
+  ctx.closePath();
+  const lastVal = curve[curve.length - 1];
+  const fillColor = lastVal >= 0 ? (isLight() ? 'rgba(14,159,99,.08)' : 'rgba(25,229,140,.08)') : (isLight() ? 'rgba(226,61,79,.08)' : 'rgba(255,59,92,.08)');
+  ctx.fillStyle = fillColor;
+  ctx.fill();
+
+  // line
+  ctx.beginPath();
+  curve.forEach((v, i) => { i === 0 ? ctx.moveTo(toX(i), toY(v)) : ctx.lineTo(toX(i), toY(v)); });
+  const lineColor = lastVal >= 0 ? (isLight() ? '#0E9F63' : '#19E58C') : (isLight() ? '#E23D4F' : '#FF3B5C');
+  ctx.strokeStyle = lineColor;
+  ctx.lineWidth = 2;
+  ctx.lineJoin = 'round';
+  ctx.stroke();
+
+  // end dot
+  const endX = toX(curve.length - 1);
+  const endY = toY(lastVal);
+  ctx.beginPath(); ctx.arc(endX, endY, 4, 0, Math.PI * 2); ctx.fillStyle = lineColor; ctx.fill();
+  ctx.beginPath(); ctx.arc(endX, endY, 6, 0, Math.PI * 2); ctx.strokeStyle = lineColor; ctx.lineWidth = 1.5; ctx.stroke();
+
+  // y-axis labels
+  ctx.fillStyle = isLight() ? '#5F6B80' : 'var(--ink-3)';
+  ctx.font = '10px ' + getComputedStyle(document.body).getPropertyValue('--f-num');
+  ctx.textAlign = 'right';
+  ctx.textBaseline = 'middle';
+  const steps = [mn, 0, mx].filter((v, i, a) => a.indexOf(v) === i);
+  steps.forEach(v => {
+    const y = toY(v);
+    ctx.fillStyle = isLight() ? '#9AA4B4' : '#5E6C82';
+    ctx.fillText((v >= 0 ? '+' : '') + v.toFixed(1) + 'R', pad.l - 4, y);
+  });
+}
+
 function bindEvents() {
   document.querySelectorAll('.stock-table [data-sym]').forEach(el => {
     el.style.cursor = 'pointer';
@@ -2442,6 +2708,13 @@ function bindEvents() {
     });
   });
   $('#popupOverlay').addEventListener('click', e => { if (e.target === $('#popupOverlay')) closePopup(); });
+  // backtest nav scroll
+  const btNav = document.getElementById('navBacktest');
+  if (btNav) btNav.addEventListener('click', e => {
+    e.preventDefault();
+    const bp = document.getElementById('btPanel');
+    if (bp) bp.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
 }
 
 // initial load

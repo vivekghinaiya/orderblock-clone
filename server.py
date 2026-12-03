@@ -23,6 +23,7 @@ from fastapi.staticfiles import StaticFiles
 from sse_starlette.sse import EventSourceResponse
 
 from engine.snapshot import MarketEngine
+from engine.backtester import backtest_symbol
 
 logging.basicConfig(
     level=logging.INFO,
@@ -114,6 +115,18 @@ async def get_chart(symbol: str):
     if chart is None:
         return JSONResponse({"error": "No data"}, status_code=404)
     return chart
+
+
+@app.get("/api/backtest/{symbol}")
+async def run_backtest(symbol: str, range: str = "1mo", mode: str = "intraday"):
+    allowed_ranges = {"5d", "1mo", "3mo"}
+    allowed_modes = {"intraday", "nextday"}
+    if range not in allowed_ranges:
+        return JSONResponse({"error": f"Range must be one of: {', '.join(allowed_ranges)}"}, status_code=400)
+    if mode not in allowed_modes:
+        mode = "intraday"
+    result = await asyncio.to_thread(backtest_symbol, symbol.upper(), range, mode)
+    return result
 
 
 @app.get("/api/market/status")
