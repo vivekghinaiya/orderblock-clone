@@ -1,0 +1,6 @@
+__pycache__
+*.pyc
+.git
+test_engine.py
+engine/seed_data.py
+engine/data_fetcher.py
