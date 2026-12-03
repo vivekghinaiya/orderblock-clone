@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>OrderBlock Clone - Free Market Terminal</title>
+<title>VOrderBlock - Free NSE F&O Terminal</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Barlow+Condensed:wght@500;600;700&display=swap">
@@ -424,7 +424,120 @@ body { background: var(--bg); color: var(--ink); font-family: var(--f-ui); font-
 .walls-wrap canvas { display: block; width: 100%; border-radius: 6px; }
 
 /* footer */
-.footer { text-align: center; padding: 16px; font-size: 10px; color: var(--ink-4); letter-spacing: .02em; }
+.footer { text-align: center; padding: 24px 16px; font-size: 10px; color: var(--ink-4); letter-spacing: .02em; }
+.footer a { color: var(--ink-3); text-decoration: none; }
+.footer a:hover { color: var(--bull); }
+
+/* ======== ENHANCED VISUAL POLISH ======== */
+
+/* topbar flowing gradient line */
+.topbar { position: relative; }
+.topbar::after {
+  content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px;
+  background: linear-gradient(90deg, transparent 0%, var(--bull) 20%, var(--vwap) 50%, var(--bear) 80%, transparent 100%);
+  background-size: 200% 100%; animation: flowLine 6s linear infinite; opacity: .6;
+}
+@keyframes flowLine { 0% { background-position: 200% 0; } 100% { background-position: 0% 0; } }
+
+/* brand gradient text */
+.brand { background: linear-gradient(135deg, var(--bull) 0%, var(--vwap) 100%);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+.brand .dot { box-shadow: 0 0 12px var(--bull), 0 0 28px rgba(25,229,140,.25); animation: dotPulse 2.5s ease-in-out infinite; }
+@keyframes dotPulse { 0%,100% { box-shadow: 0 0 8px var(--bull), 0 0 20px rgba(25,229,140,.2); } 50% { box-shadow: 0 0 14px var(--bull), 0 0 36px rgba(25,229,140,.35); } }
+:root[data-theme="light"] .brand { background: linear-gradient(135deg, var(--bull) 0%, var(--vwap) 100%);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+
+/* improved stat cards */
+.stat-card { background: var(--raised); border-radius: 8px; padding: 8px 12px; border: 1px solid rgba(26,36,51,.4);
+  transition: border-color .2s, box-shadow .2s; }
+.stat-card:hover { border-color: var(--vwap); box-shadow: 0 0 12px rgba(111,163,255,.08); }
+:root[data-theme="light"] .stat-card { border-color: rgba(220,226,235,.8); background: #fff; }
+:root[data-theme="light"] .stat-card:hover { border-color: var(--vwap); }
+
+/* improved panel glass effect */
+.mosaic-wrap, .pulse-wrap, .spine-wrap, .bridges-wrap, .depth, .sectors, .ladder-wrap, .finder-wrap, .walls-wrap, .stocks-panel, .ranked-board {
+  box-shadow: 0 4px 20px rgba(0,0,0,.15), 0 0 0 1px rgba(255,255,255,.02);
+  transition: box-shadow .25s;
+}
+.mosaic-wrap:hover, .pulse-wrap:hover, .ranked-board:hover { box-shadow: 0 8px 32px rgba(0,0,0,.2), 0 0 0 1px rgba(255,255,255,.04); }
+:root[data-theme="light"] .mosaic-wrap, :root[data-theme="light"] .pulse-wrap, :root[data-theme="light"] .spine-wrap,
+:root[data-theme="light"] .bridges-wrap, :root[data-theme="light"] .depth, :root[data-theme="light"] .sectors,
+:root[data-theme="light"] .ladder-wrap, :root[data-theme="light"] .finder-wrap, :root[data-theme="light"] .walls-wrap,
+:root[data-theme="light"] .stocks-panel, :root[data-theme="light"] .ranked-board {
+  box-shadow: 0 2px 12px rgba(0,0,0,.06), 0 0 0 1px rgba(0,0,0,.04);
+}
+
+/* ======== RANKED BOARD (order-block.com signature) ======== */
+.ranked-board { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 20px; }
+.ranked-board h2 { font-size: 13px; font-weight: 800; text-transform: uppercase; letter-spacing: .08em; color: var(--ink-2); margin-bottom: 16px; display: flex; align-items: center; gap: 10px; }
+.ranked-board h2 .board-live { font-size: 10px; padding: 2px 8px; border-radius: 10px; background: rgba(25,229,140,.12); color: var(--bull); font-weight: 700; letter-spacing: .06em; }
+.board-tabs { display: flex; gap: 4px; margin-bottom: 16px; }
+.board-tab { padding: 6px 16px; border-radius: 20px; font-size: 12px; font-weight: 700; cursor: pointer; border: 1px solid var(--border); background: transparent; color: var(--ink-3); font-family: var(--f-ui); transition: all .2s; }
+.board-tab:hover { background: var(--raised); color: var(--ink); }
+.board-tab.active { border-color: var(--vwap); background: rgba(111,163,255,.1); color: var(--vwap); }
+
+.board-halves { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+@media (max-width: 900px) { .board-halves { grid-template-columns: 1fr; } }
+.board-side h3 { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .12em; margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 6px; }
+.board-side.bull h3 { color: var(--bull); }
+.board-side.bear h3 { color: var(--bear); }
+.board-side h3::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: currentColor; box-shadow: 0 0 8px currentColor; }
+
+.ranked-item { display: flex; align-items: center; gap: 12px; padding: 8px 10px; border-radius: 8px; cursor: pointer; transition: all .15s; border: 1px solid transparent; }
+.ranked-item:hover { background: var(--raised); border-color: var(--border); transform: translateX(4px); }
+.ranked-item .ri-rank { font-family: var(--f-num); font-size: 18px; font-weight: 800; color: var(--ink-4); width: 28px; text-align: right; letter-spacing: -.04em; line-height: 1; }
+.ranked-item:nth-child(-n+3) .ri-rank { font-size: 22px; }
+.ranked-item.bull:nth-child(1) .ri-rank { color: var(--bull); text-shadow: 0 0 12px rgba(25,229,140,.4); }
+.ranked-item.bear:nth-child(1) .ri-rank { color: var(--bear); text-shadow: 0 0 12px rgba(255,59,92,.4); }
+.ranked-item:nth-child(2) .ri-rank, .ranked-item:nth-child(3) .ri-rank { color: var(--ink-2); }
+.ranked-item .ri-mono { width: 34px; height: 34px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-family: var(--f-tk); font-weight: 700; font-size: 13px; color: #fff; flex: none; }
+.ranked-item.bull .ri-mono { background: linear-gradient(135deg, rgba(25,229,140,.3), rgba(25,229,140,.08)); border: 1px solid rgba(25,229,140,.35); }
+.ranked-item.bear .ri-mono { background: linear-gradient(135deg, rgba(255,59,92,.3), rgba(255,59,92,.08)); border: 1px solid rgba(255,59,92,.35); }
+:root[data-theme="light"] .ranked-item.bull .ri-mono { background: linear-gradient(135deg, rgba(14,159,99,.15), rgba(14,159,99,.04)); border-color: rgba(14,159,99,.3); color: var(--bull); }
+:root[data-theme="light"] .ranked-item.bear .ri-mono { background: linear-gradient(135deg, rgba(226,61,79,.15), rgba(226,61,79,.04)); border-color: rgba(226,61,79,.3); color: var(--bear); }
+.ranked-item .ri-info { flex: 1; min-width: 0; }
+.ranked-item .ri-sym { font-family: var(--f-tk); font-weight: 700; font-size: 15px; letter-spacing: .02em; line-height: 1.2; }
+.ranked-item .ri-name { font-size: 10px; color: var(--ink-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ranked-item .ri-data { text-align: right; display: flex; flex-direction: column; align-items: flex-end; gap: 2px; }
+.ranked-item .ri-ltp { font-family: var(--f-num); font-size: 13px; font-weight: 600; color: var(--ink); line-height: 1; }
+.ranked-item .ri-chg { font-family: var(--f-num); font-size: 14px; font-weight: 700; line-height: 1; }
+.ranked-item.bull .ri-chg { color: var(--bull); }
+.ranked-item.bear .ri-chg { color: var(--bear); }
+.ranked-item .ri-spark { display: block; margin-top: 2px; }
+.ranked-item .ri-ob { font-size: 7px; font-weight: 700; padding: 1px 5px; border-radius: 3px; letter-spacing: .1em; margin-top: 2px; display: inline-block; }
+.ranked-item.bull .ri-ob { background: rgba(25,229,140,.12); color: var(--bull); }
+.ranked-item.bear .ri-ob { background: rgba(255,59,92,.12); color: var(--bear); }
+
+/* ======== LIQUIDITY FLOW LINE ======== */
+.liq-flow { position: relative; height: 3px; overflow: hidden; border-radius: 2px; background: var(--border); margin: 0 -20px; }
+.liq-flow::after { content: ''; position: absolute; top: 0; left: -40%; width: 40%; height: 100%;
+  background: linear-gradient(90deg, transparent, var(--bull), var(--vwap), transparent); border-radius: 2px;
+  animation: liqSlide 4s ease-in-out infinite; }
+@keyframes liqSlide { 0% { left: -40%; opacity: 0; } 10% { opacity: 1; } 90% { opacity: 1; } 100% { left: 100%; opacity: 0; } }
+
+/* improved topbar index chips */
+.idx-chip { background: linear-gradient(135deg, var(--raised), rgba(15,22,34,.8)); border: 1px solid rgba(26,36,51,.6);
+  transition: border-color .2s; }
+.idx-chip:hover { border-color: var(--vwap); }
+:root[data-theme="light"] .idx-chip { background: linear-gradient(135deg, #fff, #f8f9fb); border-color: rgba(220,226,235,.8); }
+
+/* smooth scrollbar */
+.main::-webkit-scrollbar { width: 6px; }
+.main::-webkit-scrollbar-track { background: transparent; }
+.main::-webkit-scrollbar-thumb { background: var(--ink-4); border-radius: 3px; }
+.main::-webkit-scrollbar-thumb:hover { background: var(--ink-3); }
+
+/* ranked board mobile */
+@media (max-width: 768px) {
+  .ranked-board { padding: 14px; }
+  .board-halves { grid-template-columns: 1fr; gap: 16px; }
+  .board-tabs { flex-wrap: wrap; }
+  .board-tab { padding: 5px 12px; font-size: 11px; }
+  .ranked-item .ri-rank { font-size: 16px; width: 24px; }
+  .ranked-item:nth-child(-n+3) .ri-rank { font-size: 18px; }
+  .ranked-item .ri-mono { width: 30px; height: 30px; font-size: 11px; }
+  .ranked-item { gap: 8px; padding: 6px 8px; }
+}
 
 /* hamburger menu for mobile */
 .mob-ham { display: none; width: 36px; height: 36px; border: none; background: var(--raised); border-radius: 8px; color: var(--ink-2); cursor: pointer; flex-shrink: 0; align-items: center; justify-content: center; }
@@ -509,16 +622,16 @@ body { background: var(--bg); color: var(--ink); font-family: var(--f-ui); font-
 <body>
 <div class="app">
   <aside class="side">
-    <a href="/" class="brand"><span class="dot"></span>OrderBlock Clone</a>
+    <a href="/" class="brand"><span class="dot"></span>VOrderBlock</a>
     <nav class="nav">
-      <a href="/" class="on">Terminal</a>
+      <a href="/" class="on"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>Terminal</a>
       <div class="label">Data</div>
-      <a href="/api/snapshot" target="_blank">API Snapshot</a>
-      <a href="/api/stream" target="_blank">SSE Stream</a>
+      <a href="/api/snapshot" target="_blank"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>API</a>
+      <a href="/api/stream" target="_blank"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>Live Stream</a>
     </nav>
     <div class="side-foot">
-      <span class="badge free">FREE - Open Source</span>
-      <div style="margin-top:8px;font-size:11px;color:var(--ink-3)">Data via yfinance (~15m delay)</div>
+      <span class="badge free">FREE &middot; OPEN SOURCE</span>
+      <div style="margin-top:8px;font-size:11px;color:var(--ink-3)">134 F&O Stocks &middot; Live Scan</div>
       <div class="theme-tog" id="themeTog">
         <button data-t="dark" class="on">Dark</button>
         <button data-t="light">Light</button>
@@ -528,7 +641,7 @@ body { background: var(--bg); color: var(--ink); font-family: var(--f-ui); font-
 
   <header class="topbar">
     <button class="mob-ham" id="mobHam" aria-label="Menu"><svg viewBox="0 0 24 24"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg></button>
-    <h1>Order Block Terminal</h1>
+    <h1>VOrderBlock</h1>
     <span class="pill closed" id="statusPill"><span class="dot"></span><span id="statusText">LOADING</span></span>
     <div class="idx-strip" id="idxStrip"></div>
     <div class="breadth-bar" id="breadthBar"></div>
@@ -552,16 +665,16 @@ body { background: var(--bg); color: var(--ink); font-family: var(--f-ui); font-
   <div class="mob-scrim" id="mobScrim"></div>
   <div class="mob-panel">
     <button class="mob-close" id="mobClose"><svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
-    <a href="/" class="brand"><span class="dot"></span>OrderBlock Clone</a>
+    <a href="/" class="brand"><span class="dot"></span>VOrderBlock</a>
     <nav class="nav">
-      <a href="/" class="on">Terminal</a>
+      <a href="/" class="on"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>Terminal</a>
       <div class="label">Data</div>
-      <a href="/api/snapshot" target="_blank">API Snapshot</a>
-      <a href="/api/stream" target="_blank">SSE Stream</a>
+      <a href="/api/snapshot" target="_blank"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>API</a>
+      <a href="/api/stream" target="_blank"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>Live Stream</a>
     </nav>
     <div class="side-foot">
-      <span class="badge free">FREE - Open Source</span>
-      <div style="margin-top:8px;font-size:11px;color:var(--ink-3)">Data via yfinance (~15m delay)</div>
+      <span class="badge free">FREE &middot; OPEN SOURCE</span>
+      <div style="margin-top:8px;font-size:11px;color:var(--ink-3)">134 F&O Stocks &middot; Live Scan</div>
       <div class="theme-tog" id="themeTog2">
         <button data-t="dark" class="on">Dark</button>
         <button data-t="light">Light</button>
@@ -644,14 +757,17 @@ function render(d) {
   // Sector chips (filter bar)
   html += renderChips(d.sectors);
 
+  // Ranked Board (order-block.com signature view)
+  html += renderRankedBoard(d.stocks);
+
   // Trade Ticket Cards
   html += '<div class="tickets-row">';
   html += renderTickets(d.picks.buy, 'buy', 'Top Buy Setups');
   html += renderTickets(d.picks.sell, 'sell', 'Top Sell Setups');
   html += '</div>';
 
-  // Market Pulse
-  html += '<div class="pulse-wrap" id="pulseWrap"><h2>Market Pulse <span class="pcnt b" id="pulseBull"></span><span class="pcnt r" id="pulseBear"></span></h2><canvas id="pulseCanvas" height="180"></canvas></div>';
+  // Market Pulse (X-Ray)
+  html += '<div class="pulse-wrap" id="pulseWrap"><h2>Market X-Ray <span class="pcnt b" id="pulseBull"></span><span class="pcnt r" id="pulseBear"></span></h2><canvas id="pulseCanvas" height="180"></canvas></div>';
 
   // Mosaic Tiles
   html += renderMosaic(d.stocks);
@@ -676,11 +792,12 @@ function render(d) {
   // stock table
   html += renderTable(d.stocks);
 
-  html += '<div class="footer">OrderBlock Clone - Free & Open Source | Data: yfinance (NSE, ~15 min delay) | Engine: Python + FastAPI</div>';
+  html += '<div class="footer"><div style="font-size:13px;font-weight:700;color:var(--ink-2);margin-bottom:4px">VOrderBlock</div>Free &middot; Open Source &middot; NSE F&O Terminal<br>134 Stocks &middot; Order Block Detection &middot; Liquidity Mapping &middot; VWAP &middot; Volume Profile<br style="margin-top:4px">Data: Yahoo Finance (1-min candles) + NSE Direct | Engine: Python + FastAPI + SSE</div>';
 
   $('#content').innerHTML = html;
   drawAllTicketCharts();
   drawAllMosaicTiles();
+  drawRankedSparks();
   renderPulse(d.stocks, d.sectors);
   renderSpine(d.stocks, d.picks);
   renderBridges(d.stocks, d.sectors);
@@ -1744,6 +1861,87 @@ function renderSectors(sectors) {
   return h + '</div></div>';
 }
 
+// --- Ranked Board (order-block.com style) ---
+let boardFilter = 'all'; // all, bullish, bearish, strongest
+function renderRankedBoard(stocks) {
+  let filtered = stocks;
+  if (boardFilter === 'bullish') filtered = stocks.filter(s => s.g === 'bull');
+  else if (boardFilter === 'bearish') filtered = stocks.filter(s => s.g === 'bear');
+  else if (boardFilter === 'strongest') filtered = stocks.filter(s => s.x);
+
+  const bulls = filtered.filter(s => s.g === 'bull').sort((a,b) => (a.rank||999) - (b.rank||999)).slice(0, 10);
+  const bears = filtered.filter(s => s.g === 'bear').sort((a,b) => (a.rank||999) - (b.rank||999)).slice(0, 10);
+
+  const tabs = [
+    { key: 'all', label: 'All' },
+    { key: 'bullish', label: 'Bullish' },
+    { key: 'bearish', label: 'Bearish' },
+    { key: 'strongest', label: 'Strongest' },
+  ];
+  let h = '<div class="ranked-board">';
+  h += '<h2>Live Board <span class="board-live">LIVE</span></h2>';
+  h += '<div class="liq-flow"></div>';
+  h += '<div class="board-tabs" style="margin-top:14px">';
+  for (const t of tabs) {
+    h += `<button class="board-tab${boardFilter===t.key?' active':''}" data-board="${t.key}">${t.label}</button>`;
+  }
+  h += '</div>';
+  h += '<div class="board-halves">';
+
+  const renderSide = (list, cls, label) => {
+    let s = `<div class="board-side ${cls}"><h3>${label} (${list.length})</h3>`;
+    for (let i = 0; i < list.length; i++) {
+      const st = list[i];
+      const rk = String(i + 1).padStart(2, '0');
+      const obTag = st.x ? `<span class="ri-ob">${cls==='bull'?'BUY':'SELL'} OB</span>` : '';
+      s += `<div class="ranked-item ${cls}" data-sym="${st.s}">`;
+      s += `<span class="ri-rank">${rk}</span>`;
+      s += `<div class="ri-mono">${mono(st)}</div>`;
+      s += `<div class="ri-info"><div class="ri-sym">${st.s} ${obTag}</div><div class="ri-name">${st.n}</div></div>`;
+      s += `<div class="ri-data"><div class="ri-chg">${PCT(st.c)}</div><div class="ri-ltp">${INR(st.l)}</div>`;
+      s += `<canvas class="ri-spark" data-sym="${st.s}" data-side="${cls==='bull'?1:-1}" width="60" height="16"></canvas>`;
+      s += '</div></div>';
+    }
+    s += '</div>';
+    return s;
+  };
+
+  if (boardFilter !== 'bearish') h += renderSide(bulls, 'bull', 'Bullish');
+  if (boardFilter !== 'bullish') h += renderSide(bears, 'bear', 'Bearish');
+  h += '</div></div>';
+  return h;
+}
+
+function drawRankedSparks() {
+  document.querySelectorAll('canvas.ri-spark').forEach(cvs => {
+    const sym = cvs.dataset.sym;
+    const side = parseInt(cvs.dataset.side);
+    const st = DATA.stocks.find(x => x.s === sym);
+    if (!st || !st.spark || st.spark.length < 3) return;
+    const dpr = window.devicePixelRatio || 1;
+    const w = 60, h = 16;
+    cvs.width = w * dpr; cvs.height = h * dpr;
+    cvs.style.width = w + 'px'; cvs.style.height = h + 'px';
+    const ctx = cvs.getContext('2d');
+    ctx.scale(dpr, dpr);
+    const pts = st.spark;
+    let mn = Infinity, mx = -Infinity;
+    for (const v of pts) { if (v < mn) mn = v; if (v > mx) mx = v; }
+    const range = mx - mn || 1;
+    const rgb = side > 0 ? bullRGB() : bearRGB();
+    const color = side > 0 ? bullHex() : bearHex();
+    ctx.beginPath();
+    for (let i = 0; i < pts.length; i++) {
+      const x = (i / (pts.length - 1)) * (w - 2) + 1;
+      const y = 1 + (mx - pts[i]) / range * (h - 2);
+      i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+    }
+    ctx.strokeStyle = color; ctx.lineWidth = 1; ctx.lineJoin = 'round'; ctx.stroke();
+    ctx.lineTo(w - 1, h); ctx.lineTo(1, h); ctx.closePath();
+    ctx.fillStyle = `rgba(${rgb},.08)`; ctx.fill();
+  });
+}
+
 function renderTable(stocks) {
   const sorted = [...stocks].sort((a,b) => Math.abs(b.c) - Math.abs(a.c));
   let h = `<div class="stocks-panel"><h2>All Stocks (${stocks.length})</h2>`;
@@ -2228,6 +2426,20 @@ function bindEvents() {
   // OB finder clicks
   document.querySelectorAll('.ob-item[data-sym]').forEach(el => {
     el.addEventListener('click', () => showPopup(el.dataset.sym));
+  });
+  // ranked board clicks
+  document.querySelectorAll('.ranked-item[data-sym]').forEach(el => {
+    el.addEventListener('click', () => showPopup(el.dataset.sym));
+    el.addEventListener('mouseenter', e => showInspector(el.dataset.sym, e));
+    el.addEventListener('mousemove', e => placeInspector(e));
+    el.addEventListener('mouseleave', () => hideInspector());
+  });
+  // board filter tabs
+  document.querySelectorAll('.board-tab').forEach(el => {
+    el.addEventListener('click', () => {
+      boardFilter = el.dataset.board;
+      if (DATA) render(DATA);
+    });
   });
   $('#popupOverlay').addEventListener('click', e => { if (e.target === $('#popupOverlay')) closePopup(); });
 }

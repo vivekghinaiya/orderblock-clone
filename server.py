@@ -176,9 +176,9 @@ async def index():
         with open(index_path) as f:
             return HTMLResponse(f.read())
     return HTMLResponse("""
-    <html><head><title>OrderBlock Clone</title></head>
+    <html><head><title>VOrderBlock - API Server</title></head>
     <body style="background:#04060A;color:#E8F1FF;font-family:Inter Tight,system-ui;padding:40px">
-    <h1>OrderBlock Clone - API Server</h1>
+    <h1>VOrderBlock - API Server</h1>
     <p>Engine is running. API endpoints:</p>
     <ul>
         <li><a href="/api/snapshot" style="color:#19E58C">/api/snapshot</a> - Full market snapshot</li>
@@ -186,7 +186,7 @@ async def index():
         <li><a href="/api/stream" style="color:#19E58C">/api/stream</a> - SSE live stream</li>
         <li><code style="color:#6FA3FF">/api/chart/{symbol}</code> - Stock chart data</li>
     </ul>
-    <p style="color:#3A4658">Data powered by yfinance (free, ~15min delay)</p>
+    <p style="color:#3A4658">Data powered by Yahoo Finance + NSE Direct</p>
     </body></html>
     """)
 
