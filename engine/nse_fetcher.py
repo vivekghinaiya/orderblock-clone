@@ -17,7 +17,7 @@ log = logging.getLogger(__name__)
 
 YAHOO_HOSTS = ["query1.finance.yahoo.com", "query2.finance.yahoo.com"]
 YAHOO_CHART_URL = "https://{host}/v8/finance/chart/{symbol}?interval={interval}&range={range}"
-YAHOO_SPARK_URL = "https://{host}/v8/finance/spark?symbols={symbols}&range=1d&interval=5m"
+YAHOO_SPARK_URL = "https://{host}/v8/finance/spark?symbols={symbols}&range=1d&interval=1m"
 _host_idx = 0
 
 _meta_cache = {}
@@ -125,7 +125,7 @@ def fetch_spark_batch(symbols: list[str], batch_size: int = 20, full: bool = Tru
         log.info("Spark batch %d: %d/%d symbols", batch_num + 1, got, len(batch))
 
         if batch_num + 1 < len(batches):
-            time.sleep(0.5)
+            time.sleep(0.3)
 
     elapsed = time.time() - t0
     log.info("Spark total: %d/%d stocks in %.1fs", len(result), len(symbols), elapsed)
@@ -136,7 +136,7 @@ def fetch_spark_batch(symbols: list[str], batch_size: int = 20, full: bool = Tru
 # Chart endpoint: full OHLCV for individual symbols
 # ---------------------------------------------------------------------------
 
-def _fetch_chart_raw(symbol: str, interval: str = "5m", range_: str = "1d") -> Optional[dict]:
+def _fetch_chart_raw(symbol: str, interval: str = "1m", range_: str = "1d") -> Optional[dict]:
     global _host_idx
     yf_sym = f"{symbol}.NS"
     host = YAHOO_HOSTS[_host_idx % len(YAHOO_HOSTS)]

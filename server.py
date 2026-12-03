@@ -39,10 +39,13 @@ _refresh_task: asyncio.Task | None = None
 
 
 async def _refresh_loop():
-    """Background loop: refresh engine every 60s during market hours, push to SSE."""
-    # First sleep before refreshing (lifespan already did initial refresh)
+    """Background loop: refresh engine during market hours, push to SSE.
+
+    During market hours: refresh every 10s (near-real-time).
+    Outside market hours: refresh every 300s (5 min).
+    """
     now = datetime.now(IST)
-    delay = 60 if engine._is_market_open(now) else 300
+    delay = 15 if engine._is_market_open(now) else 300
     await asyncio.sleep(delay)
 
     while True:
@@ -61,7 +64,7 @@ async def _refresh_loop():
         stock_count = len(engine.snapshot.get("stocks", [])) if engine.snapshot else 0
         incomplete = stock_count < len(engine.stock_info) - 5
         if engine._is_market_open(now):
-            delay = 30
+            delay = 10
         elif incomplete:
             delay = 15
         else:

@@ -17,6 +17,7 @@ from .nse_fetcher import (
     fetch_spark_batch, fetch_charts_batch, fetch_chart_single,
     fetch_indices, _meta_cache as yahoo_meta_cache,
 )
+from . import nse_direct_fetcher
 from .stock_names import get_stock_name
 from .ob_detector import detect_latest_ob, compute_atr
 from .vwap import compute_vwap, vwap_hold
@@ -40,6 +41,8 @@ class MarketEngine:
         self.last_refresh: float = 0
         self._last_candles: dict[str, pd.DataFrame] = {}
         self._refresh_count: int = 0
+        self._nse_available: bool | None = None
+        self._nse_live_cache: dict = {}
 
     def initialize(self):
         log.info("Initializing %d symbols with live Yahoo data...", len(ALL_SYMBOLS))
@@ -60,12 +63,43 @@ class MarketEngine:
         log.info("Initialized %d stocks (%d with live data)",
                  len(self.stock_info), len(all_data))
 
+    def _try_nse_direct(self) -> dict:
+        """Try fetching live data from NSE directly. Returns {symbol: info} or empty."""
+        if self._nse_available is False:
+            return {}
+        try:
+            data = nse_direct_fetcher.fetch_fno_live()
+            if data:
+                self._nse_available = True
+                log.info("NSE direct: got %d stocks", len(data))
+                return data
+        except Exception as e:
+            if self._nse_available is None:
+                log.info("NSE direct unavailable: %s (will use Yahoo)", e)
+            self._nse_available = False
+        return {}
+
+    def _apply_nse_live(self, nse_data: dict):
+        """Apply NSE direct data to stock_info and build synthetic candle rows."""
+        self._nse_live_cache = nse_data
+        for sym, info in nse_data.items():
+            if sym in self.stock_info:
+                si = self.stock_info[sym]
+                if info.get("prev_close", 0) > 0:
+                    si["prev_close"] = info["prev_close"]
+                if info.get("name") and si["name"] == sym:
+                    si["name"] = info["name"]
+
     def refresh(self) -> dict:
         t0 = time.time()
         now = datetime.now(IST)
         self._refresh_count += 1
 
         symbols = list(self.stock_info.keys()) or ALL_SYMBOLS
+
+        nse_data = self._try_nse_direct() if self._is_market_open(now) else {}
+        if nse_data:
+            self._apply_nse_live(nse_data)
 
         new_candles = fetch_spark_batch(symbols, full=True)
 
@@ -112,24 +146,38 @@ class MarketEngine:
             if not prev_close:
                 prev_close = df["open"].iloc[0]
 
-            ltp = float(df["close"].iloc[-1])
-            open_price = float(df["open"].iloc[0])
-            day_high = float(df["high"].max())
-            day_low = float(df["low"].min())
-            total_vol = int(df["volume"].sum())
+            nse_live = self._nse_live_cache.get(sym)
+            if nse_live and nse_live.get("ltp", 0) > 0:
+                ltp = nse_live["ltp"]
+                open_price = nse_live.get("open", 0) or float(df["open"].iloc[0])
+                day_high = nse_live.get("high", 0) or float(df["high"].max())
+                day_low = nse_live.get("low", 0) or float(df["low"].min())
+                total_vol = nse_live.get("volume", 0) or int(df["volume"].sum())
+                change_pct = nse_live.get("change_pct", 0)
+                change_pts = nse_live.get("change_pts", ltp - prev_close)
+                if nse_live.get("prev_close", 0) > 0:
+                    prev_close = nse_live["prev_close"]
+                if nse_live.get("name") and info["name"] == sym:
+                    info["name"] = nse_live["name"]
+            else:
+                ltp = float(df["close"].iloc[-1])
+                open_price = float(df["open"].iloc[0])
+                day_high = float(df["high"].max())
+                day_low = float(df["low"].min())
+                total_vol = int(df["volume"].sum())
 
-            is_spark = "_spark" in df.columns
-            if is_spark:
-                ymeta = yahoo_meta_cache.get(sym, {})
-                if ymeta.get("change_pct"):
-                    change_pct = ymeta["change_pct"]
-                    change_pts = ymeta.get("change_pts", ltp - prev_close)
+                is_spark = "_spark" in df.columns
+                if is_spark:
+                    ymeta = yahoo_meta_cache.get(sym, {})
+                    if ymeta.get("change_pct"):
+                        change_pct = ymeta["change_pct"]
+                        change_pts = ymeta.get("change_pts", ltp - prev_close)
+                    else:
+                        change_pct = ((ltp - prev_close) / prev_close * 100) if prev_close else 0
+                        change_pts = ltp - prev_close
                 else:
                     change_pct = ((ltp - prev_close) / prev_close * 100) if prev_close else 0
                     change_pts = ltp - prev_close
-            else:
-                change_pct = ((ltp - prev_close) / prev_close * 100) if prev_close else 0
-                change_pts = ltp - prev_close
 
             all_volumes.append(total_vol)
 
@@ -230,14 +278,21 @@ class MarketEngine:
             return d
 
         indices = {}
-        try:
-            indices = fetch_indices()
-        except Exception as e:
-            log.warning("Index fetch failed: %s", e)
+        if self._nse_available:
+            try:
+                indices = nse_direct_fetcher.fetch_indices_live()
+            except Exception:
+                pass
+        if not indices:
+            try:
+                indices = fetch_indices()
+            except Exception as e:
+                log.warning("Index fetch failed: %s", e)
 
         walls = self._compute_walls(scored)
 
         elapsed_min = self._elapsed_minutes(now)
+        feed_source = "nse" if nse_data else "yahoo"
         self.snapshot = {
             "meta": {
                 "status": "live" if self._is_market_open(now) else "closed",
@@ -245,6 +300,7 @@ class MarketEngine:
                 "generated_at_ist": now.strftime("%Y-%m-%d %H:%M:%S"),
                 "open": MARKET_OPEN,
                 "el": min(elapsed_min, 375),
+                "feed": feed_source,
             },
             "stocks": [self._stock_with_spark(s) for s in scored],
             "sectors": [sec.as_dict for sec in sectors],
