@@ -33,6 +33,8 @@ class ScoredStock:
     p: float              # 0-1 strength score
     rank: int = 0
     ob: OrderBlock | None = None
+    confluence_score: float = 0.0
+    confluence_factors: str = ""
     vwap: float = 0.0
     vwap_hold: bool = False
     buildup: str = ""
@@ -79,6 +81,8 @@ class ScoredStock:
                 "vw": round(self.vwap, 2),
                 "rr": round(abs(self.ob.target_2 - self.ob.entry) / max(abs(self.ob.entry - self.ob.stop_loss), 0.01), 1),
                 "risk": round(abs(self.ob.entry - self.ob.stop_loss) / max(self.ob.entry, 1) * 100, 2),
+                "cf": self.confluence_score,
+                "cff": self.confluence_factors,
             }
         return d
 

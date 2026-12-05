@@ -23,7 +23,10 @@ from fastapi.staticfiles import StaticFiles
 from sse_starlette.sse import EventSourceResponse
 
 from engine.snapshot import MarketEngine
-from engine.backtester import backtest_symbol
+from engine.backtester import backtest_symbol, compare_strategies
+from engine.strategies import list_strategies, STRATEGIES
+from engine import vl_fetcher, paper_trader
+from engine.vl_auth import ensure_token, refresh_token
 
 logging.basicConfig(
     level=logging.INFO,
@@ -37,6 +40,7 @@ engine = MarketEngine()
 # SSE subscribers
 _subscribers: set[asyncio.Queue] = set()
 _refresh_task: asyncio.Task | None = None
+_vl_refresh_task: asyncio.Task | None = None
 
 
 async def _refresh_loop():
@@ -56,6 +60,9 @@ async def _refresh_loop():
                 log.info("Refreshing data...")
                 snapshot = await asyncio.to_thread(engine.refresh)
                 if snapshot.get("stocks"):
+                    price_map = {s["s"]: s["l"] for s in snapshot["stocks"] if s.get("l")}
+                    if price_map:
+                        paper_trader.update_prices(price_map)
                     await _broadcast({"event": "market", "data": snapshot["meta"]})
                     await _broadcast({"event": "ob", "data": {"ts": time.time()}})
         except Exception as e:
@@ -85,18 +92,40 @@ async def _broadcast(msg: dict):
         _subscribers -= dead
 
 
+async def _vl_token_refresh_loop():
+    """Refresh VL JWT token every 6 days to prevent expiry (tokens last 7 days)."""
+    while True:
+        await asyncio.sleep(6 * 24 * 3600)  # 6 days
+        try:
+            token = await asyncio.to_thread(refresh_token)
+            if token:
+                log.info("VL token auto-refreshed successfully")
+            else:
+                log.warning("VL token auto-refresh failed - will retry next cycle")
+        except Exception as e:
+            log.error("VL token refresh error: %s", e)
+
+
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    global _refresh_task
+    global _refresh_task, _vl_refresh_task
     log.info("Starting OrderBlock Clone engine...")
+    # Try to get a VL token (from env or by logging in)
+    await asyncio.to_thread(ensure_token)
+    paper_trader.init()
     await asyncio.to_thread(engine.initialize)
     # do an initial refresh
     await asyncio.to_thread(engine.refresh)
     _refresh_task = asyncio.create_task(_refresh_loop())
+    if vl_fetcher.is_available():
+        _vl_refresh_task = asyncio.create_task(_vl_token_refresh_loop())
+        log.info("VL token refresh scheduled (every 6 days)")
     log.info("Engine ready. Serving at http://localhost:8000")
     yield
     if _refresh_task:
         _refresh_task.cancel()
+    if _vl_refresh_task:
+        _vl_refresh_task.cancel()
 
 
 app = FastAPI(title="OrderBlock Clone", lifespan=lifespan)
@@ -109,24 +138,219 @@ async def get_snapshot():
     return engine.snapshot
 
 
+@app.post("/api/refresh")
+async def force_refresh():
+    snapshot = await asyncio.to_thread(engine.refresh)
+    ob_count = sum(1 for s in snapshot.get("stocks", []) if s.get("x"))
+    return {"ok": True, "stocks": len(snapshot.get("stocks", [])), "with_ob": ob_count}
+
+
 @app.get("/api/chart/{symbol}")
-async def get_chart(symbol: str):
-    chart = await asyncio.to_thread(engine.get_stock_chart, symbol.upper())
+async def get_chart(symbol: str, strategy: str = "v2"):
+    if strategy not in STRATEGIES:
+        strategy = "v2"
+    chart = await asyncio.to_thread(engine.get_stock_chart, symbol.upper(), strategy)
     if chart is None:
         return JSONResponse({"error": "No data"}, status_code=404)
     return chart
 
 
+@app.get("/api/ob-levels")
+async def get_ob_levels(strategy: str = "v2"):
+    if strategy not in STRATEGIES:
+        strategy = "v2"
+    levels = await asyncio.to_thread(engine.get_ob_levels, strategy)
+    return {"strategy": strategy, "levels": levels}
+
+
+@app.get("/api/strategies")
+async def get_strategies():
+    return {"strategies": list_strategies()}
+
+
+@app.get("/api/backtest/universe")
+async def run_universe_backtest(range: str = "1mo", mode: str = "intraday",
+                                strategies: str = "v2,v4a,v4c"):
+    from engine.config import ALL_SYMBOLS
+    import time as _time
+    allowed_ranges = {"5d", "1mo", "3mo"}
+    if range not in allowed_ranges:
+        return JSONResponse({"error": f"Range must be one of: {', '.join(allowed_ranges)}"}, status_code=400)
+    strat_list = [s.strip() for s in strategies.split(",") if s.strip() in STRATEGIES]
+    if not strat_list:
+        strat_list = ["v2", "v4a", "v4c"]
+
+    def _run():
+        agg = {s: {"completed": 0, "wins": 0, "losses": 0, "pnl": 0.0,
+                    "stocks_profitable": 0, "stocks_tested": 0, "no_entry": 0,
+                    "total_trades": 0} for s in strat_list}
+        for sym in ALL_SYMBOLS:
+            r = compare_strategies(sym, strat_list, range, mode)
+            if 'error' in r and r['error']:
+                _time.sleep(1)
+                r = compare_strategies(sym, strat_list, range, mode)
+                if 'error' in r and r['error']:
+                    continue
+            for strat in strat_list:
+                if strat not in r.get('results', {}):
+                    continue
+                stats = r['results'][strat].get('stats', {})
+                c = stats.get('completed', 0)
+                pnl = stats.get('total_pnl_r', 0)
+                agg[strat]["total_trades"] += stats.get('total_trades', 0)
+                agg[strat]["completed"] += c
+                agg[strat]["wins"] += stats.get('full_wins', 0) + stats.get('partial_wins', 0)
+                agg[strat]["losses"] += stats.get('losses', 0)
+                agg[strat]["pnl"] += pnl
+                agg[strat]["no_entry"] += stats.get('no_entry', 0)
+                agg[strat]["stocks_tested"] += 1
+                if pnl > 0:
+                    agg[strat]["stocks_profitable"] += 1
+            _time.sleep(0.3)
+        results = {}
+        for s in strat_list:
+            a = agg[s]
+            wr = a["wins"] / a["completed"] * 100 if a["completed"] else 0
+            avg = a["pnl"] / a["completed"] if a["completed"] else 0
+            prof_pct = a["stocks_profitable"] / a["stocks_tested"] * 100 if a["stocks_tested"] else 0
+            ne_pct = a["no_entry"] / a["total_trades"] * 100 if a["total_trades"] else 0
+            results[s] = {
+                "label": STRATEGIES[s].get("label", s),
+                "total_trades": a["total_trades"], "completed": a["completed"],
+                "wins": a["wins"], "losses": a["losses"],
+                "win_rate": round(wr, 1), "total_pnl_r": round(a["pnl"], 1),
+                "avg_pnl_r": round(avg, 3), "stocks_profitable": a["stocks_profitable"],
+                "stocks_tested": a["stocks_tested"], "profitable_pct": round(prof_pct, 1),
+                "no_entry_pct": round(ne_pct, 1),
+            }
+        return {"range": range, "mode": mode, "total_symbols": len(ALL_SYMBOLS), "results": results}
+
+    result = await asyncio.to_thread(_run)
+    return result
+
+
+@app.get("/api/compare/{symbol}")
+async def run_compare(symbol: str, range: str = "1mo", mode: str = "intraday",
+                      strategies: str = ""):
+    allowed_ranges = {"5d", "1mo", "3mo"}
+    if range not in allowed_ranges:
+        return JSONResponse({"error": f"Range must be one of: {', '.join(allowed_ranges)}"}, status_code=400)
+    strat_list = None
+    if strategies:
+        strat_list = [s.strip() for s in strategies.split(",") if s.strip() in STRATEGIES]
+        if not strat_list:
+            strat_list = None
+    result = await asyncio.to_thread(compare_strategies, symbol.upper(), strat_list, range, mode)
+    return result
+
+
 @app.get("/api/backtest/{symbol}")
-async def run_backtest(symbol: str, range: str = "1mo", mode: str = "intraday"):
+async def run_backtest(symbol: str, range: str = "1mo", mode: str = "intraday",
+                       strategy: str = "v2"):
     allowed_ranges = {"5d", "1mo", "3mo"}
     allowed_modes = {"intraday", "nextday"}
     if range not in allowed_ranges:
         return JSONResponse({"error": f"Range must be one of: {', '.join(allowed_ranges)}"}, status_code=400)
     if mode not in allowed_modes:
         mode = "intraday"
-    result = await asyncio.to_thread(backtest_symbol, symbol.upper(), range, mode)
+    if strategy not in STRATEGIES:
+        strategy = "v2"
+    result = await asyncio.to_thread(backtest_symbol, symbol.upper(), range, mode, strategy)
     return result
+
+
+@app.get("/api/market/sector-rotation")
+async def sector_rotation():
+    data = await asyncio.to_thread(vl_fetcher.fetch_sector_rotation)
+    return {"sectors": data}
+
+
+@app.get("/api/market/breadth")
+async def market_breadth():
+    data = await asyncio.to_thread(vl_fetcher.fetch_market_breadth)
+    return data
+
+
+@app.get("/api/market/top-movers")
+async def top_movers():
+    data = await asyncio.to_thread(vl_fetcher.fetch_top_movers)
+    return data
+
+
+# ---- Paper Trading ----
+
+@app.get("/api/paper/trades")
+async def paper_trades(status: str = "all"):
+    if status == "open":
+        return {"trades": paper_trader.get_open_trades()}
+    return {"trades": paper_trader.get_all_trades()}
+
+
+@app.get("/api/paper/summary")
+async def paper_summary():
+    return paper_trader.get_summary()
+
+
+@app.post("/api/paper/trade")
+async def paper_create(request: Request):
+    body = await request.json()
+    required = ["symbol", "side", "entry", "sl", "t1", "t2"]
+    for k in required:
+        if k not in body:
+            return JSONResponse({"error": f"Missing field: {k}"}, status_code=400)
+    trade = paper_trader.create_trade(
+        symbol=body["symbol"],
+        side=body["side"],
+        entry=float(body["entry"]),
+        sl=float(body["sl"]),
+        t1=float(body["t1"]),
+        t2=float(body["t2"]),
+        zone_lo=float(body.get("zone_lo", 0)),
+        zone_hi=float(body.get("zone_hi", 0)),
+        cf=float(body.get("cf", 0)),
+        cff=body.get("cff", ""),
+        rr=float(body.get("rr", 0)),
+        risk_pct=float(body.get("risk_pct", 0)),
+        capital=float(body.get("capital", 0)),
+        risk_per_trade=float(body.get("risk_per_trade", 0)),
+    )
+    return trade
+
+
+@app.post("/api/paper/close/{tid}")
+async def paper_close(tid: str, request: Request):
+    body = await request.json() if request.headers.get("content-type") == "application/json" else {}
+    price = float(body.get("price", 0))
+    reason = body.get("reason", "MANUAL")
+    trade = paper_trader.close_trade(tid, reason, price)
+    if not trade:
+        return JSONResponse({"error": "Trade not found or already closed"}, status_code=404)
+    return trade
+
+
+@app.delete("/api/paper/trade/{tid}")
+async def paper_delete(tid: str):
+    if paper_trader.delete_trade(tid):
+        return {"ok": True}
+    return JSONResponse({"error": "Trade not found"}, status_code=404)
+
+
+@app.post("/api/paper/clear")
+async def paper_clear():
+    n = paper_trader.clear_closed()
+    return {"cleared": n}
+
+
+@app.post("/api/paper/modify-sl/{tid}")
+async def paper_modify_sl(tid: str, request: Request):
+    body = await request.json()
+    new_sl = float(body.get("sl", 0))
+    if new_sl <= 0:
+        return JSONResponse({"error": "Invalid SL value"}, status_code=400)
+    trade = paper_trader.modify_sl(tid, new_sl)
+    if not trade:
+        return JSONResponse({"error": "Trade not found or closed"}, status_code=404)
+    return trade
 
 
 @app.get("/api/market/status")
@@ -147,7 +371,7 @@ async def market_status():
         "state": "open" if is_open else "closed",
         "clock": now.strftime("%H:%M:%S"),
         "opens_at": opens_at,
-        "feed": "",
+        "feed": engine.data_source,
     }
 
 
@@ -180,6 +404,15 @@ async def sse_stream(request: Request):
 FRONTEND_DIR = os.path.join(os.path.dirname(__file__), "frontend")
 if os.path.isdir(FRONTEND_DIR):
     app.mount("/static", StaticFiles(directory=FRONTEND_DIR), name="static")
+
+
+@app.get("/paper")
+async def paper_page():
+    paper_path = os.path.join(FRONTEND_DIR, "paper.html")
+    if os.path.exists(paper_path):
+        with open(paper_path) as f:
+            return HTMLResponse(f.read())
+    return HTMLResponse("<h1>Paper Trading page not found</h1>", status_code=404)
 
 
 @app.get("/")

@@ -14,10 +14,11 @@ class SectorData:
     total: int           # total stocks
     lead_stock: str      # strongest stock in this sector
     lead_change: float   # its % change
+    stage: str = ""      # RRG stage: LEADING, IMPROVING, WEAKENING, LAGGING
 
     @property
     def as_dict(self) -> dict:
-        return {
+        d = {
             "sec": self.sector,
             "chg": round(self.change_pct, 2),
             "adv": self.advance,
@@ -26,6 +27,9 @@ class SectorData:
             "lead": self.lead_stock,
             "leadChg": round(self.lead_change, 2),
         }
+        if self.stage:
+            d["stage"] = self.stage
+        return d
 
 
 def aggregate_sectors(stocks: list[ScoredStock]) -> list[SectorData]:
@@ -61,3 +65,22 @@ def aggregate_sectors(stocks: list[ScoredStock]) -> list[SectorData]:
 
     sectors.sort(key=lambda s: abs(s.change_pct), reverse=True)
     return sectors
+
+
+def classify_stages(sectors: list[SectorData], nifty_chg: float) -> None:
+    """Add RRG-style stage classification to each sector in-place.
+    RS = sector performance relative to NIFTY 50.
+    Momentum = breadth ratio (advancing / total) centered at 0.5."""
+    for s in sectors:
+        breadth = s.advance / s.total if s.total > 0 else 0.5
+        rs = s.change_pct - nifty_chg
+        momentum = breadth - 0.5
+
+        if rs > 0 and momentum > 0:
+            s.stage = "LEADING"
+        elif rs < 0 and momentum > 0:
+            s.stage = "IMPROVING"
+        elif rs < 0 and momentum <= 0:
+            s.stage = "LAGGING"
+        else:
+            s.stage = "WEAKENING"

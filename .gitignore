@@ -7,3 +7,8 @@ test_engine.py
 engine/seed_data.py
 engine/data_fetcher.py
 .DS_Store
+SETUP-WINDOWS.md
+data/
+study/
+.perms-tightened
+collect_daily.sh

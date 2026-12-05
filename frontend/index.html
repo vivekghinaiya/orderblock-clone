@@ -361,6 +361,9 @@ body { background: var(--bg); color: var(--ink); font-family: var(--f-ui); font-
 .stock-table .ob-tag { font-size: 10px; font-weight: 700; padding: 1px 5px; border-radius: 4px; display: inline-block; }
 .stock-table .ob-tag.buy { background: rgba(25, 229, 140, .15); color: var(--bull); }
 .stock-table .ob-tag.sell { background: rgba(255, 59, 92, .15); color: var(--bear); }
+.cf-badge { font-size: 9px; font-weight: 700; padding: 1px 5px; border-radius: 4px; display: inline-block; }
+.cf-badge.v2 { background: rgba(111,163,255,.15); color: var(--vwap); }
+.cf-badge.v1 { background: rgba(90,106,128,.15); color: var(--ink-3); }
 .stock-table .buildup { font-size: 10px; font-weight: 600; color: var(--amber); }
 .table-wrap { max-height: 600px; overflow-y: auto; }
 
@@ -422,6 +425,40 @@ body { background: var(--bg); color: var(--ink); font-family: var(--f-ui); font-
 .walls-wrap { background: var(--panel); border-radius: 10px; border: 1px solid var(--border); padding: 12px 16px; }
 .walls-wrap h2 { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .14em; color: var(--ink-3); margin-bottom: 8px; display: flex; align-items: center; gap: 10px; }
 .walls-wrap canvas { display: block; width: 100%; border-radius: 6px; }
+
+/* position size calculator */
+.pos-calc { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border); }
+.pos-calc .pc-title { font-size: 10px; font-weight: 700; color: var(--ink-3); text-transform: uppercase; letter-spacing: .1em; margin-bottom: 8px; }
+.pos-calc .pc-row { display: flex; gap: 6px; margin-bottom: 6px; }
+.pos-calc .pc-row label { font-size: 10px; font-weight: 600; color: var(--ink-3); display: block; margin-bottom: 2px; }
+.pos-calc .pc-row input { width: 100%; background: var(--raised); border: 1px solid var(--border); border-radius: 6px; padding: 5px 8px; color: var(--ink); font-family: var(--f-num); font-size: 12px; outline: none; }
+.pos-calc .pc-row input:focus { border-color: var(--vwap); }
+.pos-calc .pc-row .pc-field { flex: 1; }
+
+/* position info in cards */
+.ticket .pos-info { grid-column: 1 / -1; display: flex; gap: 8px; margin-top: 6px; flex-wrap: wrap; }
+.ticket .pos-info .pi { font-family: var(--f-num); font-size: 10px; color: var(--ink-2); }
+.ticket .pos-info .pi b { color: var(--ink); font-weight: 600; }
+
+/* strategy selector */
+.strat-sel { display: flex; align-items: center; gap: 5px; }
+.strat-sel select { background: var(--card); color: var(--ink); border: 1px solid var(--border); border-radius: 8px; padding: 3px 8px; font-family: var(--f-ui); font-size: 11px; font-weight: 600; cursor: pointer; outline: none; }
+.strat-sel select:hover { border-color: var(--vwap); }
+.strat-sel label { font-size: 10px; color: var(--ink-3); font-family: var(--f-ui); font-weight: 600; letter-spacing: .04em; }
+
+/* sound alert toggle */
+.alert-tog { display: flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 12px; border: 1px solid var(--border); background: transparent; color: var(--ink-3); font-family: var(--f-ui); font-size: 11px; font-weight: 600; cursor: pointer; transition: all .2s; }
+.alert-tog:hover { background: var(--raised); color: var(--ink); }
+.alert-tog.on { border-color: var(--bull); background: rgba(25,229,140,.1); color: var(--bull); }
+.alert-tog svg { width: 14px; height: 14px; }
+
+/* sector stage badges */
+.sec-stage { font-size: 8px; font-weight: 700; padding: 1px 5px; border-radius: 3px; letter-spacing: .06em; margin-left: 4px; }
+.sec-stage.LEADING { background: rgba(25,229,140,.15); color: var(--bull); }
+.sec-stage.IMPROVING { background: rgba(255,176,32,.15); color: var(--amber); }
+.sec-stage.WEAKENING { background: rgba(255,106,77,.15); color: var(--crash); }
+.sec-stage.LAGGING { background: rgba(255,59,92,.15); color: var(--bear); }
+.schip .sec-stage { font-size: 7px; padding: 0 4px; }
 
 /* footer */
 .footer { text-align: center; padding: 24px 16px; font-size: 10px; color: var(--ink-4); letter-spacing: .02em; }
@@ -670,10 +707,23 @@ body { background: var(--bg); color: var(--ink); font-family: var(--f-ui); font-
 .bt-verdict .vd-text { font-size: 14px; font-weight: 700; color: var(--ink); }
 .bt-verdict .vd-sub { font-size: 12px; color: var(--ink-2); margin-top: 4px; }
 
+/* ======== STRATEGY COMPARE TABLE ======== */
+.cmp-table { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 12px; }
+.cmp-table th { text-align: left; padding: 7px 10px; font-weight: 700; color: var(--ink-3); border-bottom: 1px solid var(--border); font-size: 10px; text-transform: uppercase; letter-spacing: .06em; background: var(--panel); position: sticky; top: 0; z-index: 1; }
+.cmp-table th.r { text-align: right; }
+.cmp-table td { padding: 6px 10px; border-bottom: 1px solid rgba(26,36,51,.3); font-family: var(--f-num); font-size: 12px; }
+.cmp-table td.r { text-align: right; }
+.cmp-table tr:hover { background: var(--raised); }
+.cmp-table .cmp-best { background: rgba(25,229,140,.08); }
+.cmp-label { font-family: var(--f-ui); font-weight: 600; }
+.cmp-name { font-family: var(--f-num); font-size: 11px; color: var(--vwap); font-weight: 700; }
+
 @media (max-width: 768px) {
   .bt-stats { grid-template-columns: repeat(2, 1fr); }
   .bt-controls { flex-direction: column; align-items: stretch; }
   .bt-controls select { min-width: auto; }
+  .cmp-table { font-size: 11px; }
+  .cmp-table td, .cmp-table th { padding: 4px 6px; }
 }
 </style>
 </head>
@@ -688,7 +738,15 @@ body { background: var(--bg); color: var(--ink); font-family: var(--f-ui); font-
       <a href="/api/stream" target="_blank"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>Live Stream</a>
       <div class="label">Strategy</div>
       <a href="#backtest" id="navBacktest"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20V10"/><path d="M18 20V4"/><path d="M6 20v-4"/><path d="M2 20h20"/></svg>Backtest</a>
+      <a href="/paper" id="navPaper"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>Paper Trade</a>
     </nav>
+    <div class="pos-calc" id="posCalc">
+      <div class="pc-title">Position Sizer</div>
+      <div class="pc-row">
+        <div class="pc-field"><label>Capital (&#8377;)</label><input type="number" id="pcCapital" placeholder="100000" min="0"></div>
+        <div class="pc-field"><label>Risk %</label><input type="number" id="pcRisk" placeholder="1" min="0.1" max="10" step="0.1"></div>
+      </div>
+    </div>
     <div class="side-foot">
       <span class="badge free">FREE &middot; OPEN SOURCE</span>
       <div style="margin-top:8px;font-size:11px;color:var(--ink-3)">134 F&O Stocks &middot; Live Scan</div>
@@ -705,6 +763,15 @@ body { background: var(--bg); color: var(--ink); font-family: var(--f-ui); font-
     <span class="pill closed" id="statusPill"><span class="dot"></span><span id="statusText">LOADING</span></span>
     <div class="idx-strip" id="idxStrip"></div>
     <div class="breadth-bar" id="breadthBar"></div>
+    <div class="strat-sel"><label>STRAT</label><select id="stratSel" onchange="onStratChange(this.value)">
+      <option value="v2">V2 Confluence</option>
+      <option value="v4c">V4c 5-Factor</option>
+      <option value="v4b">V4b Tight Risk</option>
+      <option value="v4d">V4d Precision</option>
+      <option value="v3b">V3b Trend Gate</option>
+      <option value="v3g">V3g Full Stack</option>
+    </select></div>
+    <button class="alert-tog" id="alertTog" title="Sound Alerts"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg><span id="alertLabel">Alerts</span></button>
     <div class="summary" id="summary"></div>
     <span class="clock" id="clock"></span>
   </header>
@@ -732,6 +799,13 @@ body { background: var(--bg); color: var(--ink); font-family: var(--f-ui); font-
       <a href="/api/snapshot" target="_blank"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>API</a>
       <a href="/api/stream" target="_blank"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>Live Stream</a>
     </nav>
+    <div class="pos-calc" id="posCalcMob">
+      <div class="pc-title">Position Sizer</div>
+      <div class="pc-row">
+        <div class="pc-field"><label>Capital (&#8377;)</label><input type="number" id="pcCapitalMob" placeholder="100000" min="0"></div>
+        <div class="pc-field"><label>Risk %</label><input type="number" id="pcRiskMob" placeholder="1" min="0.1" max="10" step="0.1"></div>
+      </div>
+    </div>
     <div class="side-foot">
       <span class="badge free">FREE &middot; OPEN SOURCE</span>
       <div style="margin-top:8px;font-size:11px;color:var(--ink-3)">134 F&O Stocks &middot; Live Scan</div>
@@ -763,6 +837,147 @@ function mono(s) {
 }
 
 let DATA = null;
+
+// ---- Strategy Filter ----
+const STRAT_RULES = {
+  v2:  { label: 'V2 Confluence', minCF: 3, minFactors: 0, maxRisk: 0, requireTrend: false },
+  v4c: { label: 'V4c 5-Factor',  minCF: 3, minFactors: 5, maxRisk: 0, requireTrend: false },
+  v4b: { label: 'V4b Tight Risk', minCF: 3, minFactors: 0, maxRisk: 0.3, requireTrend: false },
+  v4d: { label: 'V4d Precision',  minCF: 3, minFactors: 5, maxRisk: 0.3, requireTrend: false },
+  v3b: { label: 'V3b Trend Gate', minCF: 3, minFactors: 0, maxRisk: 0, requireTrend: true },
+  v3g: { label: 'V3g Full Stack', minCF: 3, minFactors: 3, maxRisk: 0, requireTrend: true },
+};
+let activeStrat = localStorage.getItem('ob-strat') || 'v2';
+function passesStrategy(x) {
+  if (!x) return false;
+  const r = STRAT_RULES[activeStrat] || STRAT_RULES.v2;
+  if ((x.cf || 0) < r.minCF) return false;
+  if (r.minFactors > 0) {
+    const nf = x.cff ? x.cff.split('+').length : 0;
+    if (nf < r.minFactors) return false;
+  }
+  if (r.maxRisk > 0 && (x.risk || 999) > r.maxRisk) return false;
+  if (r.requireTrend && x.cff && !x.cff.includes('TREND')) return false;
+  return true;
+}
+function hasOB(s) { return s.x && passesStrategy(s.x); }
+async function onStratChange(v) {
+  activeStrat = v;
+  localStorage.setItem('ob-strat', v);
+  _stratLevelsCache = null;
+  await fetchAndRender();
+  if (_popupSym) showPopup(_popupSym);
+}
+(function() {
+  const sel = document.getElementById('stratSel');
+  if (sel) sel.value = activeStrat;
+})();
+
+// ---- Position Size Calculator ----
+function getPosCfg() {
+  try {
+    const cap = parseFloat(localStorage.getItem('ob-capital')) || 0;
+    const risk = parseFloat(localStorage.getItem('ob-risk-pct')) || 0;
+    return { capital: cap, riskPct: risk };
+  } catch(e) { return { capital: 0, riskPct: 0 }; }
+}
+function savePosCfg(capital, riskPct) {
+  try {
+    localStorage.setItem('ob-capital', capital);
+    localStorage.setItem('ob-risk-pct', riskPct);
+  } catch(e) {}
+}
+function calcPos(entry, sl, capital, riskPct) {
+  if (!capital || !riskPct || !entry || !sl) return null;
+  const riskAmt = capital * riskPct / 100;
+  const slDist = Math.abs(entry - sl);
+  if (slDist < 0.01) return null;
+  const qty = Math.floor(riskAmt / slDist);
+  if (qty < 1) return null;
+  return { qty, riskAmt: Math.round(riskAmt), slDist: slDist.toFixed(2) };
+}
+function posInfoHtml(x) {
+  const cfg = getPosCfg();
+  if (!cfg.capital || !cfg.riskPct || !x) return '';
+  const p = calcPos(x.e[2], x.sl, cfg.capital, cfg.riskPct);
+  if (!p) return '';
+  const t1pnl = Math.round(p.qty * Math.abs(x.t[0] - x.e[2]));
+  const t2pnl = Math.round(p.qty * Math.abs(x.t[1] - x.e[2]));
+  return `<div class="pos-info"><span class="pi">Qty: <b>${p.qty}</b></span><span class="pi">Risk: <b>&#8377;${p.riskAmt.toLocaleString('en-IN')}</b></span><span class="pi">T1 P&L: <b>+&#8377;${t1pnl.toLocaleString('en-IN')}</b></span><span class="pi">T2 P&L: <b>+&#8377;${t2pnl.toLocaleString('en-IN')}</b></span></div>`;
+}
+document.addEventListener('DOMContentLoaded', () => {
+  const cfg = getPosCfg();
+  const inputs = [
+    [document.getElementById('pcCapital'), document.getElementById('pcRisk')],
+    [document.getElementById('pcCapitalMob'), document.getElementById('pcRiskMob')],
+  ];
+  for (const [ci, ri] of inputs) {
+    if (ci && cfg.capital) ci.value = cfg.capital;
+    if (ri && cfg.riskPct) ri.value = cfg.riskPct;
+    const save = () => {
+      savePosCfg(ci.value, ri.value);
+      for (const [oci, ori] of inputs) { if (oci && oci !== ci) oci.value = ci.value; if (ori && ori !== ri) ori.value = ri.value; }
+      if (_popupSym && _lastPopupOB) _renderPopupLevels(_lastPopupOB);
+      if (DATA) render(DATA);
+    };
+    if (ci) ci.addEventListener('change', save);
+    if (ri) ri.addEventListener('change', save);
+  }
+});
+
+// ---- Sound Alerts (Web Audio API) ----
+let alertsOn = false;
+let _audioCtx = null;
+let _prevOBSyms = new Set();
+function getAudioCtx() {
+  if (!_audioCtx) _audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  return _audioCtx;
+}
+function playTone(freq, duration, type) {
+  try {
+    const ctx = getAudioCtx();
+    if (ctx.state === 'suspended') ctx.resume();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = type || 'sine';
+    osc.frequency.value = freq;
+    gain.gain.setValueAtTime(0.15, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start();
+    osc.stop(ctx.currentTime + duration);
+  } catch(e) {}
+}
+function alertNewOBs(stocks) {
+  if (!alertsOn) return;
+  const curOBs = new Set();
+  for (const s of stocks) {
+    if (hasOB(s)) curOBs.add(s.s);
+  }
+  for (const sym of curOBs) {
+    if (!_prevOBSyms.has(sym)) {
+      playTone(880, 0.3, 'sine');
+      break;
+    }
+  }
+  _prevOBSyms = curOBs;
+}
+(function initAlerts() {
+  try { alertsOn = localStorage.getItem('ob-alerts') === '1'; } catch(e) {}
+  document.addEventListener('DOMContentLoaded', () => {
+    const btn = document.getElementById('alertTog');
+    if (btn && alertsOn) btn.classList.add('on');
+  });
+})();
+document.addEventListener('click', e => {
+  const btn = e.target.closest('#alertTog');
+  if (!btn) return;
+  alertsOn = !alertsOn;
+  btn.classList.toggle('on', alertsOn);
+  try { localStorage.setItem('ob-alerts', alertsOn ? '1' : '0'); } catch(e) {}
+  if (alertsOn) playTone(660, 0.15, 'sine');
+});
 
 function isLight() { return document.documentElement.getAttribute('data-theme') === 'light'; }
 function bullRGB() { return isLight() ? '14,159,99' : '25,229,140'; }
@@ -801,6 +1016,7 @@ document.addEventListener('click', e => {
 
 function render(d) {
   DATA = d;
+  alertNewOBs(d.stocks || []);
   const m = d.meta;
   const isLive = m.status === 'live';
   $('#statusPill').className = 'pill ' + (isLive ? 'live' : 'closed');
@@ -817,14 +1033,14 @@ function render(d) {
   // Sector chips (filter bar)
   html += renderChips(d.sectors);
 
-  // Ranked Board (order-block.com signature view)
-  html += renderRankedBoard(d.stocks);
-
-  // Trade Ticket Cards
+  // Trade Ticket Cards (Top 3 picks first)
   html += '<div class="tickets-row">';
   html += renderTickets(d.picks.buy, 'buy', 'Top Buy Setups');
   html += renderTickets(d.picks.sell, 'sell', 'Top Sell Setups');
   html += '</div>';
+
+  // Ranked Board (order-block.com signature view)
+  html += renderRankedBoard(d.stocks);
 
   // Market Pulse (X-Ray)
   html += '<div class="pulse-wrap" id="pulseWrap"><h2>Market X-Ray <span class="pcnt b" id="pulseBull"></span><span class="pcnt r" id="pulseBear"></span></h2><canvas id="pulseCanvas" height="180"></canvas></div>';
@@ -897,7 +1113,7 @@ function renderStats(d) {
   const maxLoser = stocks.reduce((a, b) => b.c < a.c ? b : a, stocks[0]);
   const topSec = sectors.length ? sectors.reduce((a, b) => b.chg > a.chg ? b : a) : null;
   const botSec = sectors.length ? sectors.reduce((a, b) => b.chg < a.chg ? b : a) : null;
-  const obCount = stocks.filter(s => s.x).length;
+  const obCount = stocks.filter(s => hasOB(s)).length;
   const bullPct = (nBull / total * 100).toFixed(0);
 
   let h = '';
@@ -910,6 +1126,9 @@ function renderStats(d) {
   if (botSec) h += `<div class="stat-card"><span class="stat-label">Lagging Sector</span><span class="stat-value dn">${botSec.sec} ${PCT(botSec.chg)}</span></div>`;
   h += `<div class="stat-card"><span class="stat-label">Active OBs</span><span class="stat-value amber">${obCount}</span></div>`;
   h += `<div class="stat-card"><span class="stat-label">Session</span><span class="stat-value">${Math.floor(d.meta.el / 60)}h ${d.meta.el % 60}m / 6h 15m</span></div>`;
+  const feedSrc = d.meta.feed || 'yahoo';
+  const feedColor = feedSrc === 'volumelens' ? '#6FA3FF' : feedSrc === 'nse' ? '#19E58C' : '#8A94A6';
+  h += `<div class="stat-card"><span class="stat-label">Feed</span><span class="stat-value" style="color:${feedColor}">${feedSrc.toUpperCase()}</span></div>`;
   $('#statsStrip').innerHTML = h;
 }
 
@@ -1119,7 +1338,7 @@ function renderSpine(stocks, picks) {
 
   const sorted = stocks.slice().sort((a, b) => (b.p || 0) - (a.p || 0));
   const pickSyms = new Set((picks.buy || []).concat(picks.sell || []).map(p => p.s));
-  const obSyms = new Set(stocks.filter(s => s.x).map(s => s.s));
+  const obSyms = new Set(stocks.filter(s => hasOB(s)).map(s => s.s));
   const nTotal = sorted.length;
   const nOB = obSyms.size;
   const nPicks = pickSyms.size;
@@ -1191,11 +1410,11 @@ function renderSpine(stocks, picks) {
     const barW = (score / maxP) * plotW;
     const isBull = s.g === 'bull';
     const isPick = pickSyms.has(s.s);
-    const hasOB = s.x;
+    const _hasOB = hasOB(s);
 
     let alpha;
     if (isPick) alpha = 0.95;
-    else if (hasOB) alpha = 0.65;
+    else if (_hasOB) alpha = 0.65;
     else alpha = 0.15 + 0.35 * (score / maxP);
 
     const baseColor = isBull ? bullRGB() : bearRGB();
@@ -1223,7 +1442,7 @@ function renderSpine(stocks, picks) {
       ctx.lineTo(PAD_L, y + barH / 2);
       ctx.stroke();
       ctx.restore();
-    } else if (hasOB) {
+    } else if (_hasOB) {
       ctx.fillStyle = `rgba(${baseColor},${alpha})`;
       ctx.fillRect(PAD_L, y, barW, barH);
       ctx.strokeStyle = `rgba(${baseColor},.3)`;
@@ -1528,12 +1747,14 @@ function renderTickets(picks, side, title) {
     }
 
     // level plan
-    if (s.x) {
+    if (hasOB(s)) {
       const x = s.x;
       const sd = isBuy ? 1 : -1;
       const rr = x.rr || 0;
       const rrPct = Math.min(rr / 4, 1) * 100;
       const riskPct = rrPct > 0 ? (1 / (1 + rr)) * 100 : 50;
+      const cfCls = x.cf >= 3 ? 'v2' : 'v1';
+      const cfLabel = x.cf >= 3 ? `CF ${x.cf.toFixed(1)}` : 'v1';
       h += `<div class="plan">
         <div class="cells">
           <div class="pcell sl"><div class="k">SL</div><div class="v">${INR(x.sl)}</div></div>
@@ -1542,10 +1763,15 @@ function renderTickets(picks, side, title) {
           <div class="pcell t2"><div class="k">TARGET 2</div><div class="v">${INR(x.t[1])}</div></div>
           <div class="pcell"><div class="k">R:R</div><div class="rr">1 : ${rr.toFixed(1)}</div></div>
         </div>
+        <div style="display:flex;align-items:center;gap:6px;margin-top:4px">
+          <span class="cf-badge ${cfCls}">${cfLabel}</span>
+          ${x.cff ? `<span style="font-size:9px;color:var(--ink-3)">${x.cff}</span>` : ''}
+        </div>
         <div class="rrbar">
           <i class="r1" style="width:${rrPct}%"></i>
           <i class="m" style="left:${riskPct}%"></i>
         </div>
+        ${posInfoHtml(x)}
       </div>`;
     }
 
@@ -1782,9 +2008,9 @@ function drawMosaicCanvas(canvas, s, side, W, H) {
   const ltpRow = rowOf(ltp);
   const vwapRow = s.vwap ? rowOf(s.vwap) : -1;
 
-  const hasOB = !!s.x;
+  const _ob = hasOB(s);
   let obR0 = -1, obR1 = -1;
-  if (hasOB) { obR0 = rowOf(s.x.z[1]); obR1 = rowOf(s.x.z[0]); }
+  if (_ob) { obR0 = rowOf(s.x.z[1]); obR1 = rowOf(s.x.z[0]); }
 
   const bias = 0.5 + 0.45 * Math.tanh((s.c || 0) / 2);
   const seed = fnv32(s.s);
@@ -1919,7 +2145,8 @@ function renderSectors(sectors) {
     let bar = '';
     for (let i = 0; i < s.adv; i++) bar += '<span class="b up"></span>';
     for (let i = 0; i < s.dec; i++) bar += '<span class="b dn"></span>';
-    h += `<div class="sec-row ${cls}"><span class="sec-name">${s.sec}</span><span class="sec-bar">${bar}</span><span class="sec-chg">${PCT(s.chg)}</span></div>`;
+    const stage = s.stage ? `<span class="sec-stage ${s.stage}">${s.stage}</span>` : '';
+    h += `<div class="sec-row ${cls}"><span class="sec-name">${s.sec}${stage}</span><span class="sec-bar">${bar}</span><span class="sec-chg">${PCT(s.chg)}</span></div>`;
   }
   return h + '</div></div>';
 }
@@ -1930,7 +2157,7 @@ function renderRankedBoard(stocks) {
   let filtered = stocks;
   if (boardFilter === 'bullish') filtered = stocks.filter(s => s.g === 'bull');
   else if (boardFilter === 'bearish') filtered = stocks.filter(s => s.g === 'bear');
-  else if (boardFilter === 'strongest') filtered = stocks.filter(s => s.x);
+  else if (boardFilter === 'strongest') filtered = stocks.filter(s => hasOB(s));
 
   const bulls = filtered.filter(s => s.g === 'bull').sort((a,b) => (a.rank||999) - (b.rank||999)).slice(0, 10);
   const bears = filtered.filter(s => s.g === 'bear').sort((a,b) => (a.rank||999) - (b.rank||999)).slice(0, 10);
@@ -1956,7 +2183,7 @@ function renderRankedBoard(stocks) {
     for (let i = 0; i < list.length; i++) {
       const st = list[i];
       const rk = String(i + 1).padStart(2, '0');
-      const obTag = st.x ? `<span class="ri-ob">${cls==='bull'?'BUY':'SELL'} OB</span>` : '';
+      const obTag = hasOB(st) ? `<span class="ri-ob">${cls==='bull'?'BUY':'SELL'} OB</span>` : '';
       s += `<div class="ranked-item ${cls}" data-sym="${st.s}">`;
       s += `<span class="ri-rank">${rk}</span>`;
       s += `<div class="ri-mono">${mono(st)}</div>`;
@@ -2014,7 +2241,7 @@ function renderTable(stocks) {
   h += '</tr></thead><tbody id="stockRows">';
   for (const s of sorted) {
     const cls = s.c >= 0 ? 'bull' : 'bear';
-    const obTag = s.x ? `<span class="ob-tag ${s.g === 'bull' ? 'buy' : 'sell'}">${s.g==='bull'?'BUY':'SELL'} OB</span>` : '';
+    const obTag = hasOB(s) ? `<span class="ob-tag ${s.g === 'bull' ? 'buy' : 'sell'}">${s.g==='bull'?'BUY':'SELL'} OB</span>` : '';
     h += `<tr data-sym="${s.s}" data-search="${s.s} ${s.n} ${s.sec}">
       <td class="num">${s.rank||'-'}</td>
       <td><span class="sym">${s.s}</span><br><span class="name">${s.n} · ${s.sec}</span></td>
@@ -2030,7 +2257,43 @@ function renderTable(stocks) {
   return h;
 }
 
+function _renderPopupLevels(x) {
+  const el = document.getElementById('popupLevels');
+  if (!el || !x) return;
+  const cfCls = x.cf >= 3 ? 'v2' : 'v1';
+  const cfLabel = x.cf >= 3 ? `CF ${x.cf.toFixed(1)}` : 'v1';
+  let lh = '<div class="levels" style="margin-top:8px">';
+  lh += `<span class="k">OB Zone</span><span class="v" style="color:#fff">${INR(x.z[0])} - ${INR(x.z[1])} <span class="cf-badge ${cfCls}">${cfLabel}</span></span>`;
+  lh += `<span class="k">Entry</span><span class="v" style="color:#fff">${INR(x.e[2])}</span>`;
+  lh += `<span class="k">Stop Loss</span><span class="v" style="color:var(--amber)">${INR(x.sl)}</span>`;
+  lh += `<span class="k">Target 1</span><span class="v" style="color:var(--vwap)">${INR(x.t[0])}</span>`;
+  lh += `<span class="k">Target 2</span><span class="v" style="color:var(--wall)">${INR(x.t[1])}</span>`;
+  lh += `<span class="k">R:R</span><span class="v">${x.rr.toFixed(1)}</span>`;
+  lh += `<span class="k">Risk</span><span class="v">${x.risk.toFixed(2)}%</span>`;
+  if (x.cff) lh += `<span class="k">Confluence</span><span class="v" style="color:var(--vwap);font-size:11px">${x.cff}</span>`;
+  lh += '</div>';
+  const cfg = getPosCfg();
+  if (cfg.capital && cfg.riskPct) {
+    const pos = calcPos(x.e[2], x.sl, cfg.capital, cfg.riskPct);
+    if (pos) {
+      const t1pnl = Math.round(pos.qty * Math.abs(x.t[0] - x.e[2]));
+      const t2pnl = Math.round(pos.qty * Math.abs(x.t[1] - x.e[2]));
+      lh += `<div class="levels" style="margin-top:8px;border-top:1px solid var(--border);padding-top:8px">`;
+      lh += `<span class="k">Quantity</span><span class="v">${pos.qty} shares</span>`;
+      lh += `<span class="k">Risk Amount</span><span class="v" style="color:var(--amber)">&#8377;${pos.riskAmt.toLocaleString('en-IN')}</span>`;
+      lh += `<span class="k">T1 Profit</span><span class="v" style="color:var(--bull)">+&#8377;${t1pnl.toLocaleString('en-IN')}</span>`;
+      lh += `<span class="k">T2 Profit</span><span class="v" style="color:var(--bull)">+&#8377;${t2pnl.toLocaleString('en-IN')}</span>`;
+      lh += '</div>';
+    }
+  }
+  el.innerHTML = lh;
+}
+
+let _popupSym = null;
+let _lastPopupOB = null;
 async function showPopup(sym) {
+  _popupSym = sym;
+  _lastPopupOB = null;
   const s = DATA && DATA.stocks.find(x => x.s === sym);
   if (!s) return;
   const side = s.g === 'bull' ? 1 : -1;
@@ -2038,26 +2301,32 @@ async function showPopup(sym) {
   let h = `<h3 style="display:flex;align-items:center;gap:8px"><span>${s.s}</span><span class="ob-tag ${s.g==='bull'?'buy':'sell'}" style="font-size:12px">${s.g==='bull'?'BULLISH':'BEARISH'}</span></h3>`;
   h += `<div class="sub">${s.n} · ${s.sec} · ${PCT(s.c)} · LTP ${INR(s.l)} · VWAP <span style="color:var(--vwap)">${INR(s.vwap)}</span> · ${s.bu}</div>`;
   h += '<canvas id="chartCanvas" width="650" height="260" style="width:100%;height:260px;border-radius:8px;background:var(--bg);margin:12px 0"></canvas>';
-  if (x) {
-    h += '<div class="levels" style="margin-top:8px">';
-    h += `<span class="k">OB Zone</span><span class="v" style="color:#fff">${INR(x.z[0])} - ${INR(x.z[1])}</span>`;
-    h += `<span class="k">Entry</span><span class="v" style="color:#fff">${INR(x.e[2])}</span>`;
-    h += `<span class="k">Stop Loss</span><span class="v" style="color:var(--amber)">${INR(x.sl)}</span>`;
-    h += `<span class="k">Target 1</span><span class="v" style="color:var(--vwap)">${INR(x.t[0])}</span>`;
-    h += `<span class="k">Target 2</span><span class="v" style="color:var(--wall)">${INR(x.t[1])}</span>`;
-    h += `<span class="k">R:R</span><span class="v">${x.rr.toFixed(1)}</span>`;
-    h += `<span class="k">Risk</span><span class="v">${x.risk.toFixed(2)}%</span>`;
-    h += '</div>';
-  }
-  h += `<div style="display:flex;gap:8px;margin-top:16px"><button class="close-btn" style="margin:0;flex:1" onclick="closePopup()">Close</button><button class="close-btn" style="margin:0;flex:1;background:rgba(111,163,255,.12);border-color:var(--vwap);color:var(--vwap)" onclick="closePopup();backtestFromPopup('${s.s}')">Backtest ${s.s}</button></div>`;
+  h += '<div id="popupLevels"></div>';
+  const tradeBtn = (x && passesStrategy(x)) ? `<a href="/paper?symbol=${s.s}" style="flex:1;text-decoration:none;padding:8px 16px;border-radius:8px;text-align:center;font-weight:700;font-size:13px;font-family:var(--f-ui);background:rgba(255,176,32,.12);border:1px solid rgba(255,176,32,.3);color:var(--amber)">Paper Trade</a>` : '';
+  h += `<div style="display:flex;gap:8px;margin-top:16px"><button class="close-btn" style="margin:0;flex:1" onclick="closePopup()">Close</button>${tradeBtn}<button class="close-btn" style="margin:0;flex:1;background:rgba(111,163,255,.12);border-color:var(--vwap);color:var(--vwap)" onclick="closePopup();backtestFromPopup('${s.s}')">Backtest</button></div>`;
   $('#popup').innerHTML = h;
   $('#popupOverlay').classList.add('show');
 
+  // Show levels from snapshot if available
+  if (x && passesStrategy(x)) { _lastPopupOB = x; _renderPopupLevels(x); }
+
   try {
-    const r = await fetch('/api/chart/'+encodeURIComponent(sym));
+    const r = await fetch('/api/chart/'+encodeURIComponent(sym)+'?strategy='+activeStrat);
     if (!r.ok) return;
     const chart = await r.json();
     drawPopupChart($('#chartCanvas'), chart, s);
+    // Update levels from chart OB data (more accurate than snapshot)
+    if (chart.ob) {
+      const ob = chart.ob;
+      const fakeX = {
+        z: ob.zone, e: [ob.zone[0], ob.zone[1], ob.entry], sl: ob.sl,
+        t: [ob.t1, ob.t2], rr: ob.t1 && ob.entry && ob.sl ? Math.abs(ob.t1 - ob.entry) / Math.abs(ob.entry - ob.sl) : 0,
+        risk: ob.entry ? Math.abs(ob.entry - ob.sl) / ob.entry * 100 : 0,
+        cf: ob.cf || 0, cff: ob.cff || '',
+      };
+      if (passesStrategy(fakeX)) { _lastPopupOB = fakeX; _renderPopupLevels(fakeX); }
+      else { _lastPopupOB = null; const lv = $('#popupLevels'); if (lv) lv.innerHTML = '<div style="color:var(--ink-3);text-align:center;padding:12px;font-size:12px">OB does not pass ' + (STRAT_RULES[activeStrat]||{}).label + ' filters</div>'; }
+    }
   } catch(e) { console.warn('Chart fetch failed:', e); }
 }
 
@@ -2104,6 +2373,9 @@ function drawPopupChart(canvas, chart, stock) {
     ctx.fillRect(pad.l, zy1, cw, zy0 - zy1);
     ctx.strokeStyle = `rgba(${rgb},.5)`; ctx.lineWidth = 1;
     ctx.strokeRect(pad.l, zy1, cw, zy0 - zy1);
+    const cfTxt = ob.cf >= 3 ? `CF ${ob.cf.toFixed(1)}` : 'v1';
+    ctx.font = 'bold 9px Inter Tight'; ctx.fillStyle = `rgba(${rgb},.8)`; ctx.textAlign = 'right';
+    ctx.fillText(cfTxt + (ob.cff ? ' ' + ob.cff : ''), W - pad.r - 4, zy1 + 12);
     const drawLevel = (price, color, dash, label) => {
       const y = yOf(price);
       ctx.save(); ctx.strokeStyle = color; ctx.lineWidth = 1; ctx.setLineDash(dash);
@@ -2162,7 +2434,7 @@ function drawPopupChart(canvas, chart, stock) {
   }
 }
 
-function closePopup() { $('#popupOverlay').classList.remove('show'); }
+function closePopup() { _popupSym = null; _lastPopupOB = null; $('#popupOverlay').classList.remove('show'); }
 
 function monogram(sym) {
   return sym.substring(0, 2).toUpperCase();
@@ -2179,7 +2451,7 @@ function showInspector(sym, e) {
   insp.style.setProperty('--isc', sc);
   const bgGrad = isBull ? 'rgba(14,122,73,.6),#0A0F17' : 'rgba(163,23,46,.6),#0A0F17';
 
-  const obTag = s.x ? `<span class="ob-tag ${isBull ? 'buy' : 'sell'}">${isBull ? 'BUY' : 'SELL'} OB</span>` : '';
+  const obTag = hasOB(s) ? `<span class="ob-tag ${isBull ? 'buy' : 'sell'}">${isBull ? 'BUY' : 'SELL'} OB</span>` : '';
   const vwapRel = s.l >= s.vwap ? '<span style="color:var(--bull)">above</span>' : '<span style="color:var(--bear)">below</span>';
   const pipsHtml = (s.pips || []).map(p => p ? '<span style="color:rgb('+sc+')">●</span>' : '<span style="color:var(--ink-4)">○</span>').join('');
 
@@ -2190,11 +2462,19 @@ function showInspector(sym, e) {
   h += `<div class="ir"><span class="ik">Conv</span><span>${s.conv}% ${pipsHtml}</span></div>`;
   h += `<div class="ir"><span class="ik">Build</span><span>${s.bu || '-'}</span></div>`;
   h += `<div class="ir"><span class="ik">VWAP</span><span>${INR(s.vwap)} · ${vwapRel}</span></div>`;
-  if (s.x) {
-    h += `<div class="ir"><span class="ik">OB Zone</span><span>${INR(s.x.z[0])}-${INR(s.x.z[1])}</span></div>`;
+  if (hasOB(s)) {
+    const cfCls = s.x.cf >= 3 ? 'v2' : 'v1';
+    const cfLabel = s.x.cf >= 3 ? `CF ${s.x.cf.toFixed(1)}` : 'v1';
+    h += `<div class="ir"><span class="ik">OB Zone</span><span>${INR(s.x.z[0])}-${INR(s.x.z[1])} <span class="cf-badge ${cfCls}">${cfLabel}</span></span></div>`;
     h += `<div class="ir"><span class="ik">Entry/SL</span><span>${INR(s.x.e[2])} · <span style="color:var(--amber)">${INR(s.x.sl)}</span></span></div>`;
     h += `<div class="ir"><span class="ik">T1/T2</span><span style="color:rgb(${sc})">${INR(s.x.t[0])} · ${INR(s.x.t[1])}</span></div>`;
     h += `<div class="ir"><span class="ik">R:R</span><span>1 : ${s.x.rr.toFixed(1)}</span></div>`;
+    if (s.x.cff) h += `<div class="ir"><span class="ik">Factors</span><span style="font-size:9px;color:var(--vwap)">${s.x.cff}</span></div>`;
+    const _pc = getPosCfg();
+    if (_pc.capital && _pc.riskPct) {
+      const _p = calcPos(s.x.e[2], s.x.sl, _pc.capital, _pc.riskPct);
+      if (_p) h += `<div class="ir"><span class="ik">Pos</span><span>${_p.qty} @ &#8377;${_p.riskAmt.toLocaleString('en-IN')} risk</span></div>`;
+    }
   }
   h += `<canvas class="ispk" id="inspSpark" width="236" height="32"></canvas>`;
   insp.innerHTML = h;
@@ -2268,7 +2548,8 @@ function renderChips(sectors) {
   for (const s of sectors) {
     const cls = s.chg >= 0 ? 'up' : 'dn';
     const on = activeSector === s.sec ? ' on' : '';
-    h += `<span class="schip ${cls}${on}" data-sec="${s.sec}">${s.sec} <span class="sv">${PCT(s.chg)}</span></span>`;
+    const stage = s.stage ? `<span class="sec-stage ${s.stage}">${s.stage}</span>` : '';
+    h += `<span class="schip ${cls}${on}" data-sec="${s.sec}">${s.sec} <span class="sv">${PCT(s.chg)}</span>${stage}</span>`;
   }
   h += '</div>';
   return h;
@@ -2276,15 +2557,17 @@ function renderChips(sectors) {
 
 // --- OB Finder ---
 function renderOBFinder(stocks) {
-  const obs = stocks.filter(s => s.x).sort((a,b) => (b.x.rr||0) - (a.x.rr||0));
+  const obs = stocks.filter(s => hasOB(s)).sort((a,b) => (b.x.cf||0) - (a.x.cf||0) || (b.x.rr||0) - (a.x.rr||0));
   let h = `<div class="finder-wrap"><h2>OB Finder <span class="fcnt">${obs.length}</span></h2><div class="ob-list">`;
   for (const s of obs) {
     const cls = s.g === 'bull' ? 'bull' : 'bear';
     const side = s.g === 'bull' ? 'BUY' : 'SELL';
     const rr = s.x.rr ? s.x.rr.toFixed(1) : '-';
+    const cfCls = s.x.cf >= 3 ? 'v2' : 'v1';
+    const cfLabel = s.x.cf >= 3 ? `CF ${s.x.cf.toFixed(1)}` : 'v1';
     h += `<div class="ob-item ${cls}" data-sym="${s.s}">`;
     h += `<div class="oi-mono">${s.rank||'-'}</div>`;
-    h += `<div class="oi-info"><div class="oi-sym">${s.s} <span class="oi-side">${side}</span></div><div class="oi-name">${s.n} · ${PCT(s.c)}</div></div>`;
+    h += `<div class="oi-info"><div class="oi-sym">${s.s} <span class="oi-side">${side}</span> <span class="cf-badge ${cfCls}">${cfLabel}</span></div><div class="oi-name">${s.n} · ${PCT(s.c)}</div></div>`;
     h += `<div style="text-align:right"><div class="oi-rr">R:R ${rr}</div><div style="font-size:9px;color:var(--ink-3)">Entry ${INR(s.x.e[2])}</div></div>`;
     h += '</div>';
   }
@@ -2442,13 +2725,32 @@ function drawVAP(ctx, vap, pad, W, H, pMin, pMax) {
 // ======== BACKTEST ========
 let btResult = null;
 
+let strategyList = null;
+async function loadStrategies() {
+  if (strategyList) return strategyList;
+  try {
+    const r = await fetch('/api/strategies');
+    const d = await r.json();
+    strategyList = d.strategies || [];
+  } catch(e) { strategyList = []; }
+  return strategyList;
+}
+
+
 function renderBacktestPanel(stocks) {
   const syms = (stocks || []).map(s => s.s).sort();
-  let opts = syms.map(s => `<option value="${s}">${s}</option>`).join('');
+  let opts = `<option value="__ALL__">ALL STOCKS (134)</option>` + syms.map(s => `<option value="${s}">${s}</option>`).join('');
+  loadStrategies().then(strats => {
+    const sel = document.getElementById('btStrategy');
+    if (sel && strats.length) {
+      sel.innerHTML = strats.map(s => `<option value="${s.name}" ${s.name==='v2'?'selected':''}>${s.label}</option>`).join('');
+    }
+  });
   return `<div class="bt-panel" id="btPanel">
     <h2>Strategy Backtest <span class="bt-badge">REAL DATA</span></h2>
     <div class="bt-controls">
       <select id="btSymbol"><option value="">Select Stock</option>${opts}</select>
+      <select id="btStrategy"><option value="v2">V2 Confluence</option></select>
       <select id="btRange">
         <option value="5d">5 Days</option>
         <option value="1mo" selected>1 Month</option>
@@ -2459,9 +2761,13 @@ function renderBacktestPanel(stocks) {
         <option value="nextday">Next Day</option>
       </select>
       <button class="bt-run" id="btRun" onclick="runBacktest()">Run Backtest</button>
+      <button class="bt-run" id="btCompare" onclick="runCompare()" style="background:linear-gradient(135deg,var(--amber),#FF8C20)">Compare All</button>
+      <button class="bt-run" id="btUniverse" onclick="runUniverse()" style="background:linear-gradient(135deg,#9B59B6,#8E44AD)">Universe Test</button>
       <span class="bt-status" id="btStatus"></span>
     </div>
     <div id="btResults"></div>
+    <div id="cmpResults"></div>
+    <div id="uniResults"></div>
   </div>`;
 }
 
@@ -2469,15 +2775,32 @@ async function runBacktest() {
   const sym = document.getElementById('btSymbol').value;
   const range = document.getElementById('btRange').value;
   const mode = document.getElementById('btMode').value;
+  const strategy = document.getElementById('btStrategy')?.value || 'v2';
   if (!sym) { document.getElementById('btStatus').textContent = 'Select a stock first'; return; }
+
+  if (sym === '__ALL__') {
+    const btn = document.getElementById('btRun');
+    const status = document.getElementById('btStatus');
+    btn.disabled = true;
+    status.textContent = 'Running ' + strategy + ' on ALL 134 stocks (~2 min)...';
+    try {
+      const r = await fetch(`/api/backtest/universe?range=${range}&mode=${mode}&strategies=${strategy}`);
+      const data = await r.json();
+      if (data.error) { status.textContent = data.error; btn.disabled = false; return; }
+      status.textContent = '';
+      renderUniverseResults(data);
+    } catch(e) { status.textContent = 'Error: ' + e.message; }
+    btn.disabled = false;
+    return;
+  }
 
   const btn = document.getElementById('btRun');
   const status = document.getElementById('btStatus');
   btn.disabled = true;
-  status.textContent = 'Running backtest for ' + sym + ' (' + mode + ')...';
+  status.textContent = 'Running ' + strategy + ' backtest for ' + sym + '...';
 
   try {
-    const r = await fetch(`/api/backtest/${sym}?range=${range}&mode=${mode}`);
+    const r = await fetch(`/api/backtest/${sym}?range=${range}&mode=${mode}&strategy=${strategy}`);
     btResult = await r.json();
     if (btResult.error) {
       status.textContent = btResult.error;
@@ -2490,6 +2813,166 @@ async function runBacktest() {
     status.textContent = 'Error: ' + e.message;
   }
   btn.disabled = false;
+}
+
+async function runCompare() {
+  const sym = document.getElementById('btSymbol').value;
+  const range = document.getElementById('btRange').value;
+  const mode = document.getElementById('btMode').value;
+  if (!sym) { document.getElementById('btStatus').textContent = 'Select a stock first'; return; }
+  if (sym === '__ALL__') {
+    const btn = document.getElementById('btCompare');
+    const status = document.getElementById('btStatus');
+    btn.disabled = true;
+    status.textContent = 'Comparing all strategies on ALL 134 stocks (~2 min)...';
+    try {
+      const r = await fetch(`/api/backtest/universe?range=${range}&mode=${mode}&strategies=v2,v4a,v4c,v4d,v3b,v3g`);
+      const data = await r.json();
+      if (data.error) { status.textContent = data.error; btn.disabled = false; return; }
+      status.textContent = '';
+      renderUniverseResults(data);
+    } catch(e) { status.textContent = 'Error: ' + e.message; }
+    btn.disabled = false;
+    return;
+  }
+
+  const btn = document.getElementById('btCompare');
+  const status = document.getElementById('btStatus');
+  btn.disabled = true;
+  status.textContent = 'Comparing all strategies on ' + sym + '...';
+
+  try {
+    const r = await fetch(`/api/compare/${sym}?range=${range}&mode=${mode}`);
+    const data = await r.json();
+    if (data.error) {
+      status.textContent = data.error;
+      btn.disabled = false;
+      return;
+    }
+    status.textContent = '';
+    renderCompareResults(data);
+  } catch(e) {
+    status.textContent = 'Error: ' + e.message;
+  }
+  btn.disabled = false;
+}
+
+function renderCompareResults(data) {
+  const el = document.getElementById('cmpResults');
+  if (!el) return;
+
+  const entries = Object.entries(data.results)
+    .map(([k, v]) => ({name: k, label: v.label, ...v.stats}))
+    .filter(s => s.completed > 0);
+
+  if (!entries.length) {
+    el.innerHTML = '<div style="color:var(--ink-3);text-align:center;padding:16px">No strategies produced trades.</div>';
+    return;
+  }
+
+  const bestPnl = Math.max(...entries.map(e => e.total_pnl_r || 0));
+  const bestWr = Math.max(...entries.map(e => e.win_rate || 0));
+  const bestAvg = Math.max(...entries.map(e => e.avg_pnl_r || 0));
+
+  let html = `<div style="margin-top:20px">
+    <h3 style="font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:var(--amber);margin-bottom:10px">
+      Strategy Comparison - ${data.symbol} (${data.range}, ${data.days_tested} days)
+    </h3>
+    <div style="max-height:400px;overflow-y:auto">
+    <table class="cmp-table">
+    <thead><tr>
+      <th>Strategy</th>
+      <th class="r">Trades</th>
+      <th class="r">WR%</th>
+      <th class="r">Total PnL</th>
+      <th class="r">Avg/T</th>
+      <th class="r">PF</th>
+      <th class="r">Max DD</th>
+      <th class="r">FW</th>
+      <th class="r">PW</th>
+      <th class="r">Loss</th>
+      <th class="r">NE</th>
+    </tr></thead><tbody>`;
+
+  entries.sort((a, b) => (b.total_pnl_r || 0) - (a.total_pnl_r || 0));
+
+  for (const s of entries) {
+    const isBestPnl = (s.total_pnl_r || 0) === bestPnl;
+    const pnlCls = (s.total_pnl_r || 0) > 0 ? 'color:var(--bull)' : 'color:var(--bear)';
+    const wrCls = (s.win_rate || 0) >= 50 ? 'color:var(--bull)' : '';
+    const pfCls = (s.profit_factor || 0) >= 1.5 ? 'color:var(--bull)' : (s.profit_factor || 0) >= 1 ? 'color:var(--vwap)' : 'color:var(--bear)';
+    html += `<tr class="${isBestPnl ? 'cmp-best' : ''}">
+      <td><span class="cmp-name">${s.name}</span> <span class="cmp-label">${s.label}</span></td>
+      <td class="r">${s.completed}</td>
+      <td class="r" style="${wrCls}">${(s.win_rate || 0).toFixed(1)}%</td>
+      <td class="r" style="${pnlCls}">${(s.total_pnl_r || 0) > 0 ? '+' : ''}${(s.total_pnl_r || 0).toFixed(1)}R</td>
+      <td class="r" style="${pnlCls}">${(s.avg_pnl_r || 0) > 0 ? '+' : ''}${(s.avg_pnl_r || 0).toFixed(3)}R</td>
+      <td class="r" style="${pfCls}">${(s.profit_factor || 0).toFixed(2)}x</td>
+      <td class="r" style="color:var(--bear)">-${(s.max_drawdown_r || 0).toFixed(1)}R</td>
+      <td class="r">${s.full_wins || 0}</td>
+      <td class="r">${s.partial_wins || 0}</td>
+      <td class="r">${s.losses || 0}</td>
+      <td class="r" style="color:var(--ink-3)">${s.no_entry || 0}</td>
+    </tr>`;
+  }
+
+  html += '</tbody></table></div></div>';
+  el.innerHTML = html;
+}
+
+async function runUniverse() {
+  const range = document.getElementById('btRange').value;
+  const mode = document.getElementById('btMode').value;
+  const btn = document.getElementById('btUniverse');
+  const status = document.getElementById('btStatus');
+  btn.disabled = true;
+  status.textContent = 'Running universe backtest across 134 stocks (~2 min)...';
+  try {
+    const r = await fetch(`/api/backtest/universe?range=${range}&mode=${mode}&strategies=v2,v4a,v4c,v4d`);
+    const data = await r.json();
+    if (data.error) { status.textContent = data.error; btn.disabled = false; return; }
+    status.textContent = '';
+    renderUniverseResults(data);
+  } catch(e) { status.textContent = 'Error: ' + e.message; }
+  btn.disabled = false;
+}
+
+function renderUniverseResults(data) {
+  const el = document.getElementById('uniResults');
+  if (!el) return;
+  const entries = Object.entries(data.results).map(([k, v]) => ({name: k, ...v}));
+  if (!entries.length) { el.innerHTML = '<div style="color:var(--ink-3);text-align:center;padding:16px">No data.</div>'; return; }
+  const bestPnl = Math.max(...entries.map(e => e.total_pnl_r || 0));
+  const bestWr = Math.max(...entries.map(e => e.win_rate || 0));
+  const bestAvg = Math.max(...entries.map(e => e.avg_pnl_r || 0));
+  let h = `<div style="margin-top:20px">
+    <h3 style="font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:#9B59B6;margin-bottom:10px">
+      Universe Backtest - ${data.total_symbols} Stocks (${data.range}, ${data.mode})
+    </h3>
+    <table class="cmp-table"><thead><tr>
+      <th>Strategy</th><th class="r">Stocks</th><th class="r">Trades</th><th class="r">WR%</th>
+      <th class="r">Total PnL</th><th class="r">R/Trade</th><th class="r">Prof%</th><th class="r">NE%</th>
+    </tr></thead><tbody>`;
+  entries.sort((a, b) => (b.total_pnl_r || 0) - (a.total_pnl_r || 0));
+  for (const s of entries) {
+    const isBest = (s.total_pnl_r || 0) === bestPnl;
+    const pnlC = (s.total_pnl_r||0)>0?'color:var(--bull)':'color:var(--bear)';
+    const wrC = (s.win_rate||0)>=50?'color:var(--bull)':'';
+    const isTopWr = (s.win_rate||0) === bestWr;
+    const isTopAvg = (s.avg_pnl_r||0) === bestAvg;
+    h += `<tr class="${isBest?'cmp-best':''}">
+      <td><span class="cmp-name">${s.name}</span> <span class="cmp-label">${s.label}</span></td>
+      <td class="r">${s.stocks_tested}/${data.total_symbols}</td>
+      <td class="r">${s.completed}</td>
+      <td class="r" style="${wrC}${isTopWr?' ;font-weight:700':''}">${(s.win_rate||0).toFixed(1)}%</td>
+      <td class="r" style="${pnlC}">${(s.total_pnl_r||0)>0?'+':''}${(s.total_pnl_r||0).toFixed(1)}R</td>
+      <td class="r" style="${pnlC}${isTopAvg?';font-weight:700':''}">${(s.avg_pnl_r||0)>0?'+':''}${(s.avg_pnl_r||0).toFixed(3)}R</td>
+      <td class="r">${(s.profitable_pct||0).toFixed(0)}%</td>
+      <td class="r" style="color:var(--ink-3)">${(s.no_entry_pct||0).toFixed(0)}%</td>
+    </tr>`;
+  }
+  h += '</tbody></table></div>';
+  el.innerHTML = h;
 }
 
 function renderBacktestResults(res) {
@@ -2508,7 +2991,7 @@ function renderBacktestResults(res) {
 
   // Verdict banner
   html += `<div class="bt-verdict ${isProfitable ? 'profitable' : 'unprofitable'}">
-    <div class="vd-text">${isProfitable ? 'PROFITABLE' : 'UNPROFITABLE'} on ${res.symbol} (${res.range})</div>
+    <div class="vd-text">${isProfitable ? 'PROFITABLE' : 'UNPROFITABLE'} on ${res.symbol} (${res.range}) ${res.strategy_label ? '- ' + res.strategy_label : ''}</div>
     <div class="vd-sub">${s.completed} trades over ${res.days_tested} days | ${res.interval} candles | ${res.mode === 'nextday' ? 'Next-day' : 'Intraday'} mode | Win rate: ${wr}%</div>
   </div>`;
 
@@ -2654,6 +3137,7 @@ function bindEvents() {
     el.addEventListener('mouseleave', () => hideInspector());
   });
   document.querySelectorAll('.ticket[data-sym]').forEach(el => {
+    el.addEventListener('click', () => showPopup(el.dataset.sym));
     el.addEventListener('mouseenter', e => showInspector(el.dataset.sym, e));
     el.addEventListener('mousemove', e => placeInspector(e));
     el.addEventListener('mouseleave', () => hideInspector());
@@ -2723,8 +3207,25 @@ fetch('/api/snapshot').then(r => r.json()).then(render).catch(e => {
 });
 
 // SSE for live updates
+let _stratLevelsCache = null;
+async function fetchAndRender() {
+  const snap = await fetch('/api/snapshot').then(r => r.json());
+  if (activeStrat !== 'v2') {
+    if (!_stratLevelsCache) {
+      try {
+        const lr = await fetch('/api/ob-levels?strategy=' + activeStrat);
+        if (lr.ok) _stratLevelsCache = (await lr.json()).levels || {};
+      } catch(e) { _stratLevelsCache = {}; }
+    }
+    for (const s of snap.stocks) {
+      if (_stratLevelsCache[s.s]) { s.x = _stratLevelsCache[s.s]; }
+      else { s.x = null; }
+    }
+  }
+  render(snap);
+}
 const es = new EventSource('/api/stream');
-es.addEventListener('ob', () => { fetch('/api/snapshot').then(r => r.json()).then(render); });
+es.addEventListener('ob', () => { _stratLevelsCache = null; fetchAndRender(); });
 es.addEventListener('market', e => {
   try {
     const m = JSON.parse(e.data);

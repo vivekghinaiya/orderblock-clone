@@ -4,11 +4,24 @@ services:
     ports:
       - "8000:8000"
     restart: unless-stopped
+    volumes:
+      - paper-data:/app/data
     environment:
       - PYTHONUNBUFFERED=1
+      - VL_TOKEN=${VL_TOKEN:-}
+      - VL_EMAIL=${VL_EMAIL:-}
+      - VL_PASSWORD=${VL_PASSWORD:-}
+      - FYERS_APP_ID=${FYERS_APP_ID:-}
+      - FYERS_SECRET=${FYERS_SECRET:-}
+      - FYERS_FY_ID=${FYERS_FY_ID:-}
+      - FYERS_PIN=${FYERS_PIN:-}
+      - FYERS_TOTP_SECRET=${FYERS_TOTP_SECRET:-}
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:8000/api/market/status"]
       interval: 30s
       timeout: 10s
       retries: 3
       start_period: 120s
+
+volumes:
+  paper-data:
