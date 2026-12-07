@@ -292,6 +292,7 @@ let candleSeries = null;
 let volumeSeries = null;
 let obZoneSeries = null;
 let priceLines = [];
+let _lastFullChart = 0;
 
 // ---- Init ----
 async function init() {
@@ -320,7 +321,21 @@ async function init() {
   const es = new EventSource('/api/stream');
   es.addEventListener('ob', () => {
     refreshPositions();
-    if (currentSym) loadChart(currentSym);
+    // Full chart reload every 60s max (candle boundaries), tick handles the rest
+    const now = Date.now();
+    if (currentSym && now - _lastFullChart > 60000) {
+      _lastFullChart = now;
+      loadChart(currentSym);
+    }
+  });
+  es.addEventListener('tick', (e) => {
+    try {
+      const prices = JSON.parse(e.data);
+      if (currentSym && prices[currentSym] && candleSeries) {
+        updateLastCandle(prices[currentSym]);
+      }
+      updateChartStatusPrice(prices[currentSym]);
+    } catch(_) {}
   });
 
   // Refresh positions every 10s
@@ -392,6 +407,7 @@ async function loadChart(sym) {
     renderChart(data);
     renderChartStatus(data);
     fillOrderForm(data);
+    _lastFullChart = Date.now();
     $('#chartLoading').style.display = 'none';
   } catch(e) {
     $('#chartLoading').textContent = 'Failed to load chart: ' + e.message;
@@ -415,6 +431,7 @@ function renderChart(data) {
 
   candleSeries.setData(candleData);
   volumeSeries.setData(volData);
+  _lastCandleData = candleData.length ? candleData[candleData.length - 1] : null;
 
   // Draw OB zone and levels
   const ob = data.ob;
@@ -457,6 +474,35 @@ function renderChart(data) {
   }
 
   chart.timeScale().fitContent();
+}
+
+let _lastCandleData = null;
+
+function updateLastCandle(ltp) {
+  if (!_lastCandleData || !candleSeries || !ltp) return;
+  const updated = { ..._lastCandleData };
+  updated.close = ltp;
+  if (ltp > updated.high) updated.high = ltp;
+  if (ltp < updated.low) updated.low = ltp;
+  candleSeries.update(updated);
+  _lastCandleData = updated;
+}
+
+function updateChartStatusPrice(ltp) {
+  if (!ltp || !currentChart) return;
+  const el = $('#chartStatus');
+  if (!el) return;
+  const priceEl = el.querySelector('.cs-price');
+  if (priceEl) priceEl.textContent = INR(ltp);
+  const first = currentChart.candles?.[0];
+  if (first) {
+    const chg = ((ltp - first.o) / first.o * 100);
+    const chgEl = el.querySelector('.cs-chg');
+    if (chgEl) {
+      chgEl.textContent = PCT(chg);
+      chgEl.style.color = chg >= 0 ? 'var(--bull)' : 'var(--bear)';
+    }
+  }
 }
 
 function renderChartStatus(data) {

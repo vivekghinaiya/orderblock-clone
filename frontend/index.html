@@ -739,6 +739,9 @@ body { background: var(--bg); color: var(--ink); font-family: var(--f-ui); font-
       <div class="label">Strategy</div>
       <a href="#backtest" id="navBacktest"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20V10"/><path d="M18 20V4"/><path d="M6 20v-4"/><path d="M2 20h20"/></svg>Backtest</a>
       <a href="/paper" id="navPaper"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>Paper Trade</a>
+      <div class="label">Markets</div>
+      <a href="/us"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>US Market</a>
+      <a href="/forex"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1v22"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>Forex</a>
     </nav>
     <div class="pos-calc" id="posCalc">
       <div class="pc-title">Position Sizer</div>
@@ -1028,6 +1031,16 @@ function render(d) {
   renderSession(m);
   renderStats(d);
 
+  // preserve backtest panel selections across re-renders
+  const _btSym = document.getElementById('btSymbol');
+  const _btRng = document.getElementById('btRange');
+  const _btMod = document.getElementById('btMode');
+  const _btStr = document.getElementById('btStrategy');
+  if (_btSym && _btSym.value) _btSelections.symbol = _btSym.value;
+  if (_btRng) _btSelections.range = _btRng.value;
+  if (_btMod) _btSelections.mode = _btMod.value;
+  if (_btStr) _btSelections.strategy = _btStr.value;
+
   let html = '';
 
   // Sector chips (filter bar)
@@ -1083,6 +1096,18 @@ function render(d) {
   renderLadder(d.stocks);
   renderWalls(d.stocks, d.walls || []);
   bindEvents();
+  // restore backtest panel selections
+  const _rSym = document.getElementById('btSymbol');
+  const _rRng = document.getElementById('btRange');
+  const _rMod = document.getElementById('btMode');
+  const _rStr = document.getElementById('btStrategy');
+  if (_rSym && _btSelections.symbol) _rSym.value = _btSelections.symbol;
+  if (_rRng) _rRng.value = _btSelections.range;
+  if (_rMod) _rMod.value = _btSelections.mode;
+  if (_rStr) _rStr.value = _btSelections.strategy;
+  if (btResult) renderBacktestResults(btResult);
+  if (_cmpResultCache) renderCompareResults(_cmpResultCache);
+  if (_uniResultCache) renderUniverseResults(_uniResultCache);
 }
 
 function renderBreadth(nBull, nBear) {
@@ -1127,7 +1152,7 @@ function renderStats(d) {
   h += `<div class="stat-card"><span class="stat-label">Active OBs</span><span class="stat-value amber">${obCount}</span></div>`;
   h += `<div class="stat-card"><span class="stat-label">Session</span><span class="stat-value">${Math.floor(d.meta.el / 60)}h ${d.meta.el % 60}m / 6h 15m</span></div>`;
   const feedSrc = d.meta.feed || 'yahoo';
-  const feedColor = feedSrc === 'volumelens' ? '#6FA3FF' : feedSrc === 'nse' ? '#19E58C' : '#8A94A6';
+  const feedColor = feedSrc === 'fyers' ? '#FF9F1C' : feedSrc === 'volumelens' ? '#6FA3FF' : feedSrc === 'nse' ? '#19E58C' : '#8A94A6';
   h += `<div class="stat-card"><span class="stat-label">Feed</span><span class="stat-value" style="color:${feedColor}">${feedSrc.toUpperCase()}</span></div>`;
   $('#statsStrip').innerHTML = h;
 }
@@ -2724,6 +2749,9 @@ function drawVAP(ctx, vap, pad, W, H, pMin, pMax) {
 
 // ======== BACKTEST ========
 let btResult = null;
+let _cmpResultCache = null;
+let _uniResultCache = null;
+let _btSelections = { symbol: '', range: '1mo', mode: 'intraday', strategy: 'v2' };
 
 let strategyList = null;
 async function loadStrategies() {
@@ -2743,7 +2771,8 @@ function renderBacktestPanel(stocks) {
   loadStrategies().then(strats => {
     const sel = document.getElementById('btStrategy');
     if (sel && strats.length) {
-      sel.innerHTML = strats.map(s => `<option value="${s.name}" ${s.name==='v2'?'selected':''}>${s.label}</option>`).join('');
+      const saved = _btSelections.strategy || 'v2';
+      sel.innerHTML = strats.map(s => `<option value="${s.name}" ${s.name===saved?'selected':''}>${s.label}</option>`).join('');
     }
   });
   return `<div class="bt-panel" id="btPanel">
@@ -2801,12 +2830,13 @@ async function runBacktest() {
 
   try {
     const r = await fetch(`/api/backtest/${sym}?range=${range}&mode=${mode}&strategy=${strategy}`);
-    btResult = await r.json();
-    if (btResult.error) {
-      status.textContent = btResult.error;
+    const data = await r.json();
+    if (data.error) {
+      status.textContent = data.error;
       btn.disabled = false;
       return;
     }
+    btResult = data;
     status.textContent = '';
     renderBacktestResults(btResult);
   } catch(e) {
@@ -2858,6 +2888,7 @@ async function runCompare() {
 }
 
 function renderCompareResults(data) {
+  _cmpResultCache = data;
   const el = document.getElementById('cmpResults');
   if (!el) return;
 
@@ -2938,6 +2969,7 @@ async function runUniverse() {
 }
 
 function renderUniverseResults(data) {
+  _uniResultCache = data;
   const el = document.getElementById('uniResults');
   if (!el) return;
   const entries = Object.entries(data.results).map(([k, v]) => ({name: k, ...v}));
@@ -3051,7 +3083,7 @@ function btStatCard(label, value, cls, sub) {
 function backtestFromPopup(sym) {
   const sel = document.getElementById('btSymbol');
   const bp = document.getElementById('btPanel');
-  if (sel) { sel.value = sym; }
+  if (sel) { sel.value = sym; _btSelections.symbol = sym; }
   if (bp) bp.scrollIntoView({ behavior: 'smooth', block: 'start' });
   setTimeout(() => runBacktest(), 300);
 }

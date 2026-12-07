@@ -25,7 +25,8 @@ from sse_starlette.sse import EventSourceResponse
 from engine.snapshot import MarketEngine
 from engine.backtester import backtest_symbol, compare_strategies
 from engine.strategies import list_strategies, STRATEGIES
-from engine import vl_fetcher, paper_trader
+from engine import vl_fetcher, paper_trader, fyers_fetcher
+from engine.global_markets import GlobalEngine
 from engine.vl_auth import ensure_token, refresh_token
 
 logging.basicConfig(
@@ -65,6 +66,7 @@ async def _refresh_loop():
                         paper_trader.update_prices(price_map)
                     await _broadcast({"event": "market", "data": snapshot["meta"]})
                     await _broadcast({"event": "ob", "data": {"ts": time.time()}})
+                    await _broadcast({"event": "tick", "data": price_map})
         except Exception as e:
             log.error("Refresh error: %s", e, exc_info=True)
 
@@ -112,6 +114,13 @@ async def lifespan(app: FastAPI):
     log.info("Starting OrderBlock Clone engine...")
     # Try to get a VL token (from env or by logging in)
     await asyncio.to_thread(ensure_token)
+    if fyers_fetcher.get_app_id() and not fyers_fetcher.is_authenticated():
+        log.info("Attempting Fyers auto-login...")
+        result = await asyncio.to_thread(fyers_fetcher.auto_login)
+        if result.get("ok"):
+            log.info("Fyers auto-login successful")
+        else:
+            log.warning("Fyers auto-login failed: %s", result.get("error", ""))
     paper_trader.init()
     await asyncio.to_thread(engine.initialize)
     # do an initial refresh
@@ -353,6 +362,14 @@ async def paper_modify_sl(tid: str, request: Request):
     return trade
 
 
+@app.get("/api/fyers/status")
+async def fyers_status():
+    return {
+        "configured": bool(fyers_fetcher.get_app_id()),
+        "authenticated": fyers_fetcher.is_authenticated(),
+    }
+
+
 @app.get("/api/market/status")
 async def market_status():
     now = datetime.now(IST)
@@ -404,6 +421,128 @@ async def sse_stream(request: Request):
 FRONTEND_DIR = os.path.join(os.path.dirname(__file__), "frontend")
 if os.path.isdir(FRONTEND_DIR):
     app.mount("/static", StaticFiles(directory=FRONTEND_DIR), name="static")
+
+
+# ---------------------------------------------------------------------------
+# Global Markets (US + Forex) - completely separate from NSE engine
+# ---------------------------------------------------------------------------
+_global_engines = {"us": GlobalEngine("us"), "forex": GlobalEngine("forex")}
+
+
+@app.get("/api/global/{market}/snapshot")
+async def global_snapshot(market: str):
+    eng = _global_engines.get(market)
+    if not eng:
+        return JSONResponse({"error": f"Unknown market: {market}"}, 400)
+    snap = await asyncio.to_thread(eng.get_snapshot)
+    return snap
+
+
+@app.get("/api/global/{market}/chart/{symbol}")
+async def global_chart(market: str, symbol: str, strategy: str = "v2"):
+    eng = _global_engines.get(market)
+    if not eng:
+        return JSONResponse({"error": f"Unknown market: {market}"}, 400)
+    chart = await asyncio.to_thread(eng.get_chart, symbol.upper(), strategy)
+    if chart is None:
+        return JSONResponse({"error": "No data"}, 404)
+    return chart
+
+
+@app.get("/api/global/{market}/backtest/universe")
+async def global_universe_backtest(market: str, range: str = "1mo", mode: str = "intraday",
+                                   strategies: str = "v2,v4a,v4c"):
+    eng = _global_engines.get(market)
+    if not eng:
+        return JSONResponse({"error": f"Unknown market: {market}"}, 400)
+    allowed_ranges = {"5d", "1mo", "3mo"}
+    if range not in allowed_ranges:
+        return JSONResponse({"error": f"Range must be one of: {', '.join(allowed_ranges)}"}, status_code=400)
+    strat_list = [s.strip() for s in strategies.split(",") if s.strip() in STRATEGIES]
+    if not strat_list:
+        strat_list = ["v2", "v4a", "v4c"]
+    symbols = eng.symbols
+
+    def _run():
+        import time as _time
+        agg = {s: {"completed": 0, "wins": 0, "losses": 0, "pnl": 0.0,
+                    "stocks_profitable": 0, "stocks_tested": 0, "no_entry": 0,
+                    "total_trades": 0} for s in strat_list}
+        for sym in symbols:
+            r = compare_strategies(sym, strat_list, range, mode, market)
+            if 'error' in r and r['error']:
+                _time.sleep(1)
+                r = compare_strategies(sym, strat_list, range, mode, market)
+                if 'error' in r and r['error']:
+                    continue
+            for strat in strat_list:
+                if strat not in r.get('results', {}):
+                    continue
+                stats = r['results'][strat].get('stats', {})
+                c = stats.get('completed', 0)
+                pnl = stats.get('total_pnl_r', 0)
+                agg[strat]["total_trades"] += stats.get('total_trades', 0)
+                agg[strat]["completed"] += c
+                agg[strat]["wins"] += stats.get('full_wins', 0) + stats.get('partial_wins', 0)
+                agg[strat]["losses"] += stats.get('losses', 0)
+                agg[strat]["pnl"] += pnl
+                agg[strat]["no_entry"] += stats.get('no_entry', 0)
+                agg[strat]["stocks_tested"] += 1
+                if pnl > 0:
+                    agg[strat]["stocks_profitable"] += 1
+            _time.sleep(0.3)
+        results = {}
+        for s in strat_list:
+            a = agg[s]
+            wr = a["wins"] / a["completed"] * 100 if a["completed"] else 0
+            avg = a["pnl"] / a["completed"] if a["completed"] else 0
+            prof_pct = a["stocks_profitable"] / a["stocks_tested"] * 100 if a["stocks_tested"] else 0
+            ne_pct = a["no_entry"] / a["total_trades"] * 100 if a["total_trades"] else 0
+            results[s] = {
+                "label": STRATEGIES[s].get("label", s),
+                "total_trades": a["total_trades"], "completed": a["completed"],
+                "wins": a["wins"], "losses": a["losses"],
+                "win_rate": round(wr, 1), "total_pnl_r": round(a["pnl"], 1),
+                "avg_pnl_r": round(avg, 3), "stocks_profitable": a["stocks_profitable"],
+                "stocks_tested": a["stocks_tested"], "profitable_pct": round(prof_pct, 1),
+                "no_entry_pct": round(ne_pct, 1),
+            }
+        return {"range": range, "mode": mode, "market": market,
+                "total_symbols": len(symbols), "results": results}
+
+    result = await asyncio.to_thread(_run)
+    return result
+
+
+@app.get("/api/global/{market}/backtest/{symbol}")
+async def global_backtest(market: str, symbol: str, range: str = "1mo",
+                          mode: str = "intraday", strategy: str = "v2"):
+    result = await asyncio.to_thread(backtest_symbol, symbol.upper(), range, mode, strategy, market)
+    return result
+
+
+@app.get("/api/global/{market}/compare/{symbol}")
+async def global_compare(market: str, symbol: str, range: str = "1mo", mode: str = "intraday"):
+    result = await asyncio.to_thread(compare_strategies, symbol.upper(), None, range, mode, market)
+    return result
+
+
+@app.get("/us")
+async def us_page():
+    path = os.path.join(FRONTEND_DIR, "us.html")
+    if os.path.exists(path):
+        with open(path) as f:
+            return HTMLResponse(f.read())
+    return HTMLResponse("<h1>US Market page not found</h1>", status_code=404)
+
+
+@app.get("/forex")
+async def forex_page():
+    path = os.path.join(FRONTEND_DIR, "forex.html")
+    if os.path.exists(path):
+        with open(path) as f:
+            return HTMLResponse(f.read())
+    return HTMLResponse("<h1>Forex page not found</h1>", status_code=404)
 
 
 @app.get("/paper")

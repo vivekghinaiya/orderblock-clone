@@ -19,6 +19,7 @@ from .nse_fetcher import (
 )
 from . import nse_direct_fetcher
 from . import vl_fetcher
+from . import fyers_fetcher
 from .stock_names import get_stock_name
 from .ob_detector import detect_latest_ob, detect_order_blocks, compute_atr
 from .confluence import score_and_filter, ScoredOB, compute_htf_trend
@@ -214,10 +215,21 @@ class MarketEngine:
 
         symbols = list(self.stock_info.keys()) or ALL_SYMBOLS
 
-        # VL live quotes overlay (like NSE direct but via VolumeLens)
+        # Fyers live quotes (highest priority - real exchange data)
+        fyers_quotes = {}
+        if fyers_fetcher.is_authenticated() and self._is_market_open(now):
+            fyers_quotes = fyers_fetcher.fetch_quotes_fyers(symbols)
+            if fyers_quotes:
+                self.data_source = "fyers"
+                log.info("Fyers quotes: got %d/%d stocks", len(fyers_quotes), len(symbols))
+                for sym, q in fyers_quotes.items():
+                    if sym in self.stock_info and q.get("prev_close", 0) > 0:
+                        self.stock_info[sym]["prev_close"] = q["prev_close"]
+
+        # VL live quotes fallback
         self._vl_available = vl_fetcher.is_available()
         vl_quotes = {}
-        if self._vl_available and self._is_market_open(now):
+        if not fyers_quotes and self._vl_available and self._is_market_open(now):
             vl_quotes = vl_fetcher.fetch_ticker_quotes(symbols)
             if vl_quotes:
                 self.data_source = "volumelens"
@@ -227,7 +239,7 @@ class MarketEngine:
                         if pc and pc > 0:
                             self.stock_info[sym]["prev_close"] = pc
 
-        nse_data = self._try_nse_direct() if self._is_market_open(now) and not vl_quotes else {}
+        nse_data = self._try_nse_direct() if self._is_market_open(now) and not vl_quotes and not fyers_quotes else {}
         if nse_data:
             self._apply_nse_live(nse_data)
 
@@ -277,9 +289,20 @@ class MarketEngine:
                 prev_close = df["open"].iloc[0]
 
             is_spark = "_spark" in df.columns
-            vl_live = vl_quotes.get(sym)
-            nse_live = self._nse_live_cache.get(sym) if not vl_live else None
-            if vl_live and _num(vl_live.get("ltp")) > 0:
+            fyers_live = fyers_quotes.get(sym)
+            vl_live = vl_quotes.get(sym) if not fyers_live else None
+            nse_live = self._nse_live_cache.get(sym) if not vl_live and not fyers_live else None
+            if fyers_live and fyers_live.get("ltp", 0) > 0:
+                if fyers_live.get("prev_close", 0) > 0:
+                    prev_close = fyers_live["prev_close"]
+                ltp = fyers_live["ltp"]
+                open_price = fyers_live.get("open") or float(df["open"].iloc[0])
+                day_high = fyers_live.get("high") or float(df["high"].max())
+                day_low = fyers_live.get("low") or float(df["low"].min())
+                total_vol = int(fyers_live.get("volume") or 0) or int(df["volume"].sum())
+                change_pct = fyers_live.get("change_pct", 0)
+                change_pts = fyers_live.get("change_pts", 0) or ltp - prev_close
+            elif vl_live and _num(vl_live.get("ltp")) > 0:
                 ltp = _num(vl_live["ltp"])
                 open_price = float(df["open"].iloc[0])
                 day_high = float(df["high"].max())
@@ -445,7 +468,7 @@ class MarketEngine:
         walls = self._compute_walls(scored)
 
         elapsed_min = self._elapsed_minutes(now)
-        feed_source = "volumelens" if vl_quotes else ("nse" if nse_data else "yahoo")
+        feed_source = "fyers" if fyers_quotes else ("volumelens" if vl_quotes else ("nse" if nse_data else "yahoo"))
         self.snapshot = {
             "meta": {
                 "status": "live" if self._is_market_open(now) else "closed",
@@ -532,7 +555,11 @@ class MarketEngine:
 
         if df is None or "_spark" in df.columns or len(df) < 3:
             fresh = None
-            if self._vl_available:
+            if fyers_fetcher.is_authenticated():
+                fresh = fyers_fetcher.fetch_chart_fyers(symbol)
+                if fresh is not None and not fresh.empty:
+                    log.info("Fyers chart: got %d candles for %s", len(fresh), symbol)
+            if (fresh is None or fresh.empty) and self._vl_available:
                 fresh = vl_fetcher.fetch_chart_single(symbol)
                 if fresh is not None:
                     log.info("VL chart: got %d candles for %s", len(fresh), symbol)
