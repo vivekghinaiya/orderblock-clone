@@ -67,6 +67,17 @@ async def _refresh_loop():
                     await _broadcast({"event": "market", "data": snapshot["meta"]})
                     await _broadcast({"event": "ob", "data": {"ts": time.time()}})
                     await _broadcast({"event": "tick", "data": price_map})
+
+            # Also refresh global markets and feed prices to paper trader
+            for mkt_id, eng in _global_engines.items():
+                try:
+                    snap = await asyncio.to_thread(eng.get_snapshot)
+                    if snap and snap.get("stocks"):
+                        gpm = {s["s"]: s["l"] for s in snap["stocks"] if s.get("l")}
+                        if gpm:
+                            paper_trader.update_prices(gpm)
+                except Exception as ge:
+                    log.debug("Global %s refresh error: %s", mkt_id, ge)
         except Exception as e:
             log.error("Refresh error: %s", e, exc_info=True)
 
@@ -552,6 +563,16 @@ async def paper_page():
         with open(paper_path) as f:
             return HTMLResponse(f.read())
     return HTMLResponse("<h1>Paper Trading page not found</h1>", status_code=404)
+
+
+@app.get("/{page}.html")
+async def serve_page(page: str):
+    safe_name = page.replace("/", "").replace("..", "") + ".html"
+    path = os.path.join(FRONTEND_DIR, safe_name)
+    if os.path.exists(path):
+        with open(path) as f:
+            return HTMLResponse(f.read())
+    return HTMLResponse("Not found", status_code=404)
 
 
 @app.get("/")

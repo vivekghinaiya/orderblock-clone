@@ -34,8 +34,10 @@ body { background: var(--bg); color: var(--ink); font-family: var(--f-ui); font-
 .topbar .sim-badge .dot { width: 5px; height: 5px; border-radius: 50%; background: var(--amber); animation: pulse 1.6s ease-in-out infinite; }
 @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: .3; } }
 
-.topbar .sym-sel { background: var(--raised); border: 1px solid var(--border); color: var(--ink); font-family: var(--f-ui); font-size: 13px; font-weight: 600; padding: 6px 10px; border-radius: 6px; min-width: 160px; cursor: pointer; }
+.topbar .sym-sel { background: var(--raised); border: 1px solid var(--border); color: var(--ink); font-family: var(--f-ui); font-size: 13px; font-weight: 600; padding: 6px 10px; border-radius: 6px; min-width: 200px; cursor: pointer; }
 .topbar .sym-sel:focus { outline: none; border-color: var(--vwap); }
+.topbar .sym-sel optgroup { background: var(--panel); color: var(--amber); font-weight: 700; font-size: 11px; padding: 4px 0; }
+.topbar .sym-sel option { background: var(--raised); color: var(--ink); font-weight: 500; padding: 4px 8px; }
 .topbar .tf-group { display: flex; gap: 2px; padding: 2px; background: var(--raised); border-radius: 6px; border: 1px solid var(--border); }
 .topbar .tf-btn { padding: 4px 10px; border: none; border-radius: 4px; background: transparent; color: var(--ink-3); font-size: 11px; font-weight: 700; cursor: pointer; font-family: var(--f-ui); transition: all .15s; }
 .topbar .tf-btn.on { background: var(--panel); color: var(--ink); box-shadow: 0 1px 3px rgba(0,0,0,.2); }
@@ -190,11 +192,22 @@ body { background: var(--bg); color: var(--ink); font-family: var(--f-ui); font-
       <button class="tf-btn" data-tf="1d">1D</button>
     </div>
     <select class="strat-sel" id="stratSelect">
-      <option value="v2">V2</option>
-      <option value="v4c">V4c</option>
-      <option value="v4d">V4d</option>
-      <option value="v3b">V3b</option>
-      <option value="v3g">V3g</option>
+      <optgroup label="OB Strategies">
+        <option value="v2">V2</option>
+        <option value="v4c">V4c</option>
+        <option value="v4d">V4d</option>
+        <option value="v3b">V3b</option>
+        <option value="v3g">V3g</option>
+      </optgroup>
+      <optgroup label="US Strategies">
+        <option value="us_orc_fast">ORC Fast</option>
+        <option value="us_orc">ORC</option>
+        <option value="us_orf">ORF</option>
+      </optgroup>
+      <optgroup label="Forex Strategies">
+        <option value="fx_pitter_nbar">Pitter N-Bar</option>
+        <option value="fx_ssr">SSR</option>
+      </optgroup>
     </select>
     <span class="clock" id="clock"></span>
   </header>
@@ -258,7 +271,11 @@ body { background: var(--bg); color: var(--ink); font-family: var(--f-ui); font-
 const $ = s => document.querySelector(s);
 const $$ = s => document.querySelectorAll(s);
 const MINUS = '−';
-const INR = (v, dp=2) => {
+const INR = (v, dp) => {
+  if (dp === undefined) {
+    const market = symbolMarketMap[currentSym] || 'nse';
+    dp = market === 'forex' ? 5 : 2;
+  }
   const neg = v < 0; v = Math.abs(v);
   let [ip, fp] = v.toFixed(dp).split('.');
   if (ip.length > 3) { const l3 = ip.slice(-3), rest = ip.slice(0,-3).replace(/\B(?=(\d{2})+(?!\d))/g,','); ip = rest+','+l3; }
@@ -285,6 +302,7 @@ let activeTF = '5m';
 let allStocks = [];
 let activeTab = 'open';
 let modifyingTrade = null;
+let symbolMarketMap = {}; // symbol -> 'nse' | 'us' | 'forex'
 
 // Chart instance
 let chart = null;
@@ -303,12 +321,21 @@ async function init() {
   if (risk) $('#psRisk').value = risk;
   $('#stratSelect').value = activeStrat;
 
-  // Load stocks
+  // Load stocks from all markets
   try {
-    const r = await fetch('/api/snapshot');
-    const d = await r.json();
-    allStocks = (d.stocks || []).sort((a,b) => a.s.localeCompare(b.s));
-    populateSymbols();
+    const [nseR, usR, fxR] = await Promise.all([
+      fetch('/api/snapshot').then(r => r.json()).catch(() => ({stocks:[]})),
+      fetch('/api/global/us/snapshot').then(r => r.json()).catch(() => ({stocks:[]})),
+      fetch('/api/global/forex/snapshot').then(r => r.json()).catch(() => ({stocks:[]})),
+    ]);
+    const nseStocks = (nseR.stocks || []).sort((a,b) => a.s.localeCompare(b.s));
+    const usStocks = (usR.stocks || []).sort((a,b) => a.s.localeCompare(b.s));
+    const fxStocks = (fxR.stocks || []).sort((a,b) => a.s.localeCompare(b.s));
+    nseStocks.forEach(s => symbolMarketMap[s.s] = 'nse');
+    usStocks.forEach(s => symbolMarketMap[s.s] = 'us');
+    fxStocks.forEach(s => symbolMarketMap[s.s] = 'forex');
+    allStocks = [...nseStocks, ...usStocks, ...fxStocks];
+    populateSymbols(nseStocks, usStocks, fxStocks);
   } catch(e) { console.error('Failed to load stocks:', e); }
 
   // Setup chart
@@ -342,20 +369,36 @@ async function init() {
   setInterval(refreshPositions, 10000);
 
   // Auto-select from URL param
-  const urlSym = new URLSearchParams(window.location.search).get('symbol');
+  const params = new URLSearchParams(window.location.search);
+  const urlSym = params.get('symbol');
+  const urlMarket = params.get('market');
   if (urlSym) {
-    $('#symSelect').value = urlSym.toUpperCase();
-    selectStock(urlSym.toUpperCase());
+    const sym = urlSym.toUpperCase();
+    if (urlMarket && !symbolMarketMap[sym]) symbolMarketMap[sym] = urlMarket;
+    $('#symSelect').value = sym;
+    selectStock(sym);
   }
 }
 
-function populateSymbols() {
+function populateSymbols(nse, us, fx) {
   const sel = $('#symSelect');
-  for (const s of allStocks) {
-    const opt = document.createElement('option');
-    opt.value = s.s;
-    opt.textContent = `${s.s} - ${s.n}`;
-    sel.appendChild(opt);
+  sel.innerHTML = '<option value="">Select Stock...</option>';
+  const groups = [
+    {label: 'Indian Market (NSE)', stocks: nse},
+    {label: 'US Market', stocks: us},
+    {label: 'Forex', stocks: fx},
+  ];
+  for (const g of groups) {
+    if (!g.stocks.length) continue;
+    const og = document.createElement('optgroup');
+    og.label = g.label;
+    for (const s of g.stocks) {
+      const opt = document.createElement('option');
+      opt.value = s.s;
+      opt.textContent = `${s.s} - ${s.n}`;
+      og.appendChild(opt);
+    }
+    sel.appendChild(og);
   }
 }
 
@@ -400,7 +443,11 @@ async function loadChart(sym) {
   $('#chartLoading').textContent = 'Loading ' + sym + '...';
 
   try {
-    const r = await fetch('/api/chart/' + encodeURIComponent(sym) + '?strategy=' + activeStrat + '&tf=' + activeTF);
+    const market = symbolMarketMap[sym] || 'nse';
+    const chartUrl = market === 'nse'
+      ? '/api/chart/' + encodeURIComponent(sym) + '?strategy=' + activeStrat + '&tf=' + activeTF
+      : '/api/global/' + market + '/chart/' + encodeURIComponent(sym) + '?strategy=' + activeStrat;
+    const r = await fetch(chartUrl);
     if (!r.ok) throw new Error('API error');
     const data = await r.json();
     currentChart = data;

@@ -738,10 +738,10 @@ body { background: var(--bg); color: var(--ink); font-family: var(--f-ui); font-
       <a href="/api/stream" target="_blank"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>Live Stream</a>
       <div class="label">Strategy</div>
       <a href="#backtest" id="navBacktest"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20V10"/><path d="M18 20V4"/><path d="M6 20v-4"/><path d="M2 20h20"/></svg>Backtest</a>
-      <a href="/paper" id="navPaper"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>Paper Trade</a>
+      <a href="/paper.html" id="navPaper"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>Paper Trade</a>
       <div class="label">Markets</div>
-      <a href="/us"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>US Market</a>
-      <a href="/forex"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1v22"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>Forex</a>
+      <a href="/us.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>US Market</a>
+      <a href="/forex.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1v22"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>Forex</a>
     </nav>
     <div class="pos-calc" id="posCalc">
       <div class="pc-title">Position Sizer</div>
@@ -2327,7 +2327,7 @@ async function showPopup(sym) {
   h += `<div class="sub">${s.n} · ${s.sec} · ${PCT(s.c)} · LTP ${INR(s.l)} · VWAP <span style="color:var(--vwap)">${INR(s.vwap)}</span> · ${s.bu}</div>`;
   h += '<canvas id="chartCanvas" width="650" height="260" style="width:100%;height:260px;border-radius:8px;background:var(--bg);margin:12px 0"></canvas>';
   h += '<div id="popupLevels"></div>';
-  const tradeBtn = (x && passesStrategy(x)) ? `<a href="/paper?symbol=${s.s}" style="flex:1;text-decoration:none;padding:8px 16px;border-radius:8px;text-align:center;font-weight:700;font-size:13px;font-family:var(--f-ui);background:rgba(255,176,32,.12);border:1px solid rgba(255,176,32,.3);color:var(--amber)">Paper Trade</a>` : '';
+  const tradeBtn = (x && passesStrategy(x)) ? `<a href="/paper.html?symbol=${s.s}" style="flex:1;text-decoration:none;padding:8px 16px;border-radius:8px;text-align:center;font-weight:700;font-size:13px;font-family:var(--f-ui);background:rgba(255,176,32,.12);border:1px solid rgba(255,176,32,.3);color:var(--amber)">Paper Trade</a>` : '';
   h += `<div style="display:flex;gap:8px;margin-top:16px"><button class="close-btn" style="margin:0;flex:1" onclick="closePopup()">Close</button>${tradeBtn}<button class="close-btn" style="margin:0;flex:1;background:rgba(111,163,255,.12);border-color:var(--vwap);color:var(--vwap)" onclick="closePopup();backtestFromPopup('${s.s}')">Backtest</button></div>`;
   $('#popup').innerHTML = h;
   $('#popupOverlay').classList.add('show');
