@@ -26,6 +26,7 @@ from engine.snapshot import MarketEngine
 from engine.backtester import backtest_symbol, compare_strategies
 from engine.strategies import list_strategies, STRATEGIES
 from engine import vl_fetcher, paper_trader, fyers_fetcher
+from engine import paper_accounts
 from engine.global_markets import GlobalEngine
 from engine.vl_auth import ensure_token, refresh_token
 
@@ -64,6 +65,7 @@ async def _refresh_loop():
                     price_map = {s["s"]: s["l"] for s in snapshot["stocks"] if s.get("l")}
                     if price_map:
                         paper_trader.update_prices(price_map)
+                        paper_accounts.update_prices(price_map)
                     await _broadcast({"event": "market", "data": snapshot["meta"]})
                     await _broadcast({"event": "ob", "data": {"ts": time.time()}})
                     await _broadcast({"event": "tick", "data": price_map})
@@ -76,6 +78,7 @@ async def _refresh_loop():
                         gpm = {s["s"]: s["l"] for s in snap["stocks"] if s.get("l")}
                         if gpm:
                             paper_trader.update_prices(gpm)
+                            paper_accounts.update_prices(gpm)
                 except Exception as ge:
                     log.debug("Global %s refresh error: %s", mkt_id, ge)
         except Exception as e:
@@ -133,6 +136,7 @@ async def lifespan(app: FastAPI):
         else:
             log.warning("Fyers auto-login failed: %s", result.get("error", ""))
     paper_trader.init()
+    paper_accounts.init()
     await asyncio.to_thread(engine.initialize)
     # do an initial refresh
     await asyncio.to_thread(engine.refresh)
@@ -359,6 +363,132 @@ async def paper_delete(tid: str):
 async def paper_clear():
     n = paper_trader.clear_closed()
     return {"cleared": n}
+
+
+# ---- Paper Trading Accounts ----
+
+@app.post("/api/account/login")
+async def account_login(request: Request):
+    body = await request.json()
+    username = body.get("username", "").strip()
+    if not username:
+        return JSONResponse({"error": "Username required"}, status_code=400)
+    result = paper_accounts.login_or_create(username)
+    if "error" in result:
+        return JSONResponse(result, status_code=400)
+    return result
+
+
+@app.get("/api/account/{username}/profile")
+async def account_profile(username: str):
+    profile = paper_accounts.get_profile(username)
+    if not profile:
+        return JSONResponse({"error": "Account not found"}, status_code=404)
+    return profile
+
+
+@app.post("/api/account/{username}/deposit")
+async def account_deposit(username: str, request: Request):
+    body = await request.json()
+    amount = float(body.get("amount", 0))
+    result = paper_accounts.add_funds(username, amount)
+    if not result:
+        return JSONResponse({"error": "Account not found"}, status_code=404)
+    if "error" in result:
+        return JSONResponse(result, status_code=400)
+    return result
+
+
+@app.post("/api/account/{username}/withdraw")
+async def account_withdraw(username: str, request: Request):
+    body = await request.json()
+    amount = float(body.get("amount", 0))
+    result = paper_accounts.withdraw_funds(username, amount)
+    if not result:
+        return JSONResponse({"error": "Account not found"}, status_code=404)
+    if "error" in result:
+        return JSONResponse(result, status_code=400)
+    return result
+
+
+@app.post("/api/account/{username}/risk")
+async def account_set_risk(username: str, request: Request):
+    body = await request.json()
+    pct = float(body.get("risk_pct", 1.0))
+    result = paper_accounts.set_risk_pct(username, pct)
+    if not result:
+        return JSONResponse({"error": "Account not found"}, status_code=404)
+    if "error" in result:
+        return JSONResponse(result, status_code=400)
+    return result
+
+
+@app.post("/api/account/{username}/trade")
+async def account_create_trade(username: str, request: Request):
+    body = await request.json()
+    required = ["symbol", "side", "entry", "sl", "t1", "t2"]
+    for k in required:
+        if k not in body:
+            return JSONResponse({"error": f"Missing: {k}"}, status_code=400)
+    result = paper_accounts.create_trade(
+        username=username,
+        symbol=body["symbol"],
+        side=body["side"],
+        entry=float(body["entry"]),
+        sl=float(body["sl"]),
+        t1=float(body["t1"]),
+        t2=float(body["t2"]),
+        zone_lo=float(body.get("zone_lo", 0)),
+        zone_hi=float(body.get("zone_hi", 0)),
+        cf=float(body.get("cf", 0)),
+        cff=body.get("cff", ""),
+        market=body.get("market", "nse"),
+    )
+    if "error" in result:
+        return JSONResponse(result, status_code=400)
+    return result
+
+
+@app.post("/api/account/{username}/close/{tid}")
+async def account_close_trade(username: str, tid: str, request: Request):
+    body = await request.json() if request.headers.get("content-type") == "application/json" else {}
+    reason = body.get("reason", "MANUAL")
+    price = float(body.get("price", 0))
+    trade = paper_accounts.close_trade(username, tid, reason, price)
+    if not trade:
+        return JSONResponse({"error": "Trade not found"}, status_code=404)
+    return trade
+
+
+@app.post("/api/account/{username}/modify-sl/{tid}")
+async def account_modify_sl(username: str, tid: str, request: Request):
+    body = await request.json()
+    new_sl = float(body.get("sl", 0))
+    if new_sl <= 0:
+        return JSONResponse({"error": "Invalid SL"}, status_code=400)
+    trade = paper_accounts.modify_sl(username, tid, new_sl)
+    if not trade:
+        return JSONResponse({"error": "Trade not found"}, status_code=404)
+    return trade
+
+
+@app.delete("/api/account/{username}/trade/{tid}")
+async def account_delete_trade(username: str, tid: str):
+    if paper_accounts.delete_trade(username, tid):
+        return {"ok": True}
+    return JSONResponse({"error": "Trade not found"}, status_code=404)
+
+
+@app.get("/api/account/{username}/trades")
+async def account_trades(username: str, status: str = "all"):
+    trades = paper_accounts.get_trades(username, status)
+    return {"trades": trades}
+
+
+@app.get("/api/account/{username}/fund-history")
+async def account_fund_history(username: str):
+    history = paper_accounts.get_fund_history(username)
+    return {"history": history}
 
 
 @app.post("/api/paper/modify-sl/{tid}")
